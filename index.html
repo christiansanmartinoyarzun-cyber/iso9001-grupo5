@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISO 9001:2015 — Grupo 5 — DGAC</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--pri:#0d3b66;--sec:#1a6fb5;--acc:#f4d35e;--bg:#f8f9fa;--card:#fff;--txt:#2d3436;--muted:#636e72;--border:#dee2e6;--risk-high:#e74c3c;--risk-med:#f39c12;--risk-low:#27ae60}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--txt);line-height:1.6}
+a{color:var(--sec);text-decoration:none}
+
+/* NAV */
+nav{background:var(--pri);position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+nav .inner{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:.6rem 1.5rem}
+nav .brand{color:#fff;font-weight:700;font-size:1.1rem}
+nav .brand span{color:var(--acc)}
+nav ul{list-style:none;display:flex;gap:.3rem;flex-wrap:wrap}
+nav a{color:rgba(255,255,255,.85);padding:.35rem .7rem;border-radius:6px;font-size:.82rem;transition:.2s}
+nav a:hover{background:rgba(255,255,255,.15);color:#fff}
+.menu-btn{display:none;background:none;border:none;color:#fff;font-size:1.5rem;cursor:pointer}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--pri) 0%,#145da0 60%,var(--sec) 100%);color:#fff;text-align:center;padding:4rem 1.5rem 3rem}
+.hero h1{font-size:2.4rem;margin-bottom:.5rem}
+.hero .sub{font-size:1.15rem;opacity:.9;margin-bottom:.3rem}
+.hero .badges{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1.2rem}
+.badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:.3rem .8rem;border-radius:20px;font-size:.8rem}
+
+/* SECTIONS */
+.container{max-width:1100px;margin:auto;padding:2rem 1.5rem}
+section{margin-bottom:3rem}
+.section-title{display:flex;align-items:center;gap:.6rem;margin-bottom:1.2rem;padding-bottom:.5rem;border-bottom:3px solid var(--acc)}
+.section-title .num{background:var(--pri);color:#fff;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.95rem;flex-shrink:0}
+.section-title h2{font-size:1.4rem;color:var(--pri)}
+.card{background:var(--card);border-radius:10px;padding:1.5rem;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:1rem;border:1px solid var(--border)}
+.card h3{color:var(--sec);margin-bottom:.5rem;font-size:1.05rem}
+
+/* SIPOC */
+.sipoc{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem}
+.sipoc-col{border-radius:8px;padding:.8rem;font-size:.82rem}
+.sipoc-col h4{text-align:center;margin-bottom:.5rem;font-size:.9rem;padding:.3rem;border-radius:5px;color:#fff}
+.sipoc-col ul{padding-left:1.1rem}
+.sipoc-col li{margin-bottom:.3rem}
+.s-col{background:#e8f4fd}.s-col h4{background:#0d3b66}
+.i-col{background:#e3f2e1}.i-col h4{background:#27ae60}
+.p-col{background:#fff3e0}.p-col h4{background:#e67e22}
+.o-col{background:#fce4ec}.o-col h4{background:#c0392b}
+.c-col{background:#f3e5f5}.c-col h4{background:#8e44ad}
+
+/* TABLES */
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:.5rem}
+th{background:var(--pri);color:#fff;padding:.6rem .7rem;text-align:left;font-weight:600}
+td{padding:.55rem .7rem;border-bottom:1px solid var(--border)}
+tr:hover td{background:#f0f7ff}
+.npr{font-weight:700;border-radius:4px;padding:.15rem .4rem;color:#fff;font-size:.8rem}
+.npr-high{background:var(--risk-high)}
+.npr-med{background:var(--risk-med)}
+
+/* FICHA */
+.ficha-grid{display:grid;grid-template-columns:200px 1fr;font-size:.88rem}
+.ficha-grid dt{background:var(--pri);color:#fff;padding:.5rem .7rem;border-bottom:1px solid rgba(255,255,255,.2);font-weight:600}
+.ficha-grid dd{padding:.5rem .7rem;border-bottom:1px solid var(--border);background:var(--card)}
+
+/* FLOW */
+.flow{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;justify-content:center;margin:1rem 0}
+.flow-step{background:var(--sec);color:#fff;padding:.5rem 1rem;border-radius:8px;font-size:.82rem;text-align:center;min-width:130px}
+.flow-arrow{color:var(--sec);font-size:1.3rem;font-weight:700}
+
+/* KPIS */
+.kpi-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem}
+.kpi{background:var(--card);border-radius:10px;padding:1rem;text-align:center;border:1px solid var(--border);border-top:4px solid var(--sec)}
+.kpi .val{font-size:1.6rem;font-weight:700;color:var(--pri)}
+.kpi .label{font-size:.78rem;color:var(--muted);margin-top:.2rem}
+
+/* CLAUSE MAP */
+.clause{display:flex;gap:.5rem;align-items:flex-start;padding:.6rem 0;border-bottom:1px solid var(--border)}
+.clause-id{background:var(--acc);color:var(--pri);font-weight:700;padding:.2rem .5rem;border-radius:5px;font-size:.82rem;white-space:nowrap}
+
+/* IA */
+.ia-card{border-left:4px solid var(--acc);padding-left:1rem;margin-bottom:1rem}
+.ia-card .prompt{font-style:italic;color:var(--muted);margin-bottom:.3rem;font-size:.88rem}
+.ia-card .revision{background:#fff8e1;padding:.5rem .7rem;border-radius:6px;font-size:.85rem}
+
+/* NORMATIVA */
+.norm-item{display:flex;gap:.7rem;align-items:flex-start;padding:.5rem 0;border-bottom:1px solid var(--border)}
+.norm-badge{background:var(--pri);color:#fff;padding:.2rem .5rem;border-radius:5px;font-size:.75rem;white-space:nowrap;font-weight:600}
+
+/* FOOTER */
+footer{background:var(--pri);color:rgba(255,255,255,.8);text-align:center;padding:1.5rem;font-size:.82rem;margin-top:2rem}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sipoc{grid-template-columns:1fr}
+  .ficha-grid{grid-template-columns:1fr}
+  .ficha-grid dt{border-bottom:none}
+  nav ul{display:none;flex-direction:column;width:100%;background:var(--pri);position:absolute;top:100%;left:0;padding:.5rem}
+  nav ul.open{display:flex}
+  .menu-btn{display:block}
+  .hero h1{font-size:1.6rem}
+  table{font-size:.75rem}
+  .flow{flex-direction:column}
+  .flow-arrow{transform:rotate(90deg)}
+}
+</style>
+</head>
+<body>
+
+<nav>
+<div class="inner">
+  <div class="brand">ISO 9001 <span>Grupo 5</span></div>
+  <button class="menu-btn" onclick="document.querySelector('nav ul').classList.toggle('open')">☰</button>
+  <ul>
+    <li><a href="#objetivo">Objetivo</a></li>
+    <li><a href="#ficha">Ficha</a></li>
+    <li><a href="#metodologia">Metodología</a></li>
+    <li><a href="#sipoc">SIPOC</a></li>
+    <li><a href="#fmea">FMEA</a></li>
+    <li><a href="#procedimiento">Procedimiento</a></li>
+    <li><a href="#kpis">KPIs</a></li>
+    <li><a href="#clausulas">Cláusulas</a></li>
+    <li><a href="#normativa">Normativa</a></li>
+    <li><a href="#ia">IA</a></li>
+  </ul>
+</div>
+</nav>
+
+<div class="hero">
+  <h1>Aplicación de ISO 9001:2015</h1>
+  <p class="sub">Proceso: Atención y resolución de solicitudes de usuarios externos</p>
+  <p class="sub">Grupo 5 — Dirección General de Aeronáutica Civil (DGAC)</p>
+  <p style="opacity:.7;font-size:.9rem;margin-top:.3rem">Metodología: SIPOC → FMEA Express → Procedimiento documentado</p>
+  <div class="badges">
+    <span class="badge">Cláusula 4.4</span>
+    <span class="badge">Cláusula 6.2</span>
+    <span class="badge">Cláusula 7.5</span>
+    <span class="badge">Cláusula 8.4</span>
+    <span class="badge">Cláusula 9.1.1</span>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- 1. OBJETIVO -->
+<section id="objetivo">
+  <div class="section-title"><span class="num">1</span><h2>Objetivo de la evaluación</h2></div>
+  <div class="card">
+    <p>Como Grupo 5 elaboramos este trabajo para aplicar la norma <strong>ISO 9001:2015</strong> al proceso de atención y resolución de solicitudes de usuarios externos de la DGAC. Nuestro propósito es mostrar, con evidencia verificable, que el proceso cumple los requisitos de:</p>
+    <ul style="margin:.8rem 0 .5rem 1.5rem">
+      <li><strong>4.4 y 4.4.2 (a y b)</strong> — Planificación y control del proceso</li>
+      <li><strong>7.5</strong> — Información documentada</li>
+      <li><strong>6.2</strong> — Objetivos de calidad</li>
+      <li><strong>9.1.1</strong> — Seguimiento, medición, análisis y evaluación</li>
+      <li><strong>8.4</strong> — Control de procesos externos (cuando aplica)</li>
+    </ul>
+    <p>El proceso comprende la gestión de consultas, reclamos, sugerencias, felicitaciones y solicitudes de acceso a la información que ingresan por el formulario OIRS y se registran en el sistema GPA, conforme a la <strong>Ley 19.880</strong> y la <strong>Ley 20.285</strong>.</p>
+  </div>
+</section>
+
+<!-- FICHA TÉCNICA -->
+<section id="ficha">
+  <div class="section-title"><span class="num">▤</span><h2>Ficha Técnica del Proceso</h2></div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <dl class="ficha-grid">
+      <dt>Nombre del proceso</dt><dd>Atención y resolución de solicitudes de usuarios externos (OIRS)</dd>
+      <dt>Código</dt><dd>PR-AUE-05</dd>
+      <dt>Versión / Fecha</dt><dd>01 — 23-06-2026</dd>
+      <dt>Tipo de proceso</dt><dd>De apoyo / orientado al usuario (transversal a la DGAC)</dd>
+      <dt>Dueño del proceso</dt><dd>Encargado OIRS nacional</dd>
+      <dt>Objetivo</dt><dd>Recibir, gestionar y responder las solicitudes de la ciudadanía dentro de los plazos legales, asegurando trazabilidad, pertinencia y satisfacción del usuario.</dd>
+      <dt>Alcance</dt><dd>Desde el ingreso de la solicitud por el formulario OIRS hasta la respuesta al usuario y su cierre/registro en el sistema GPA.</dd>
+      <dt>Tipos de solicitud</dt><dd>Consulta — Reclamo — Sugerencia — Felicitación — Solicitud de acceso a información (Transparencia)</dd>
+      <dt>Canal de ingreso</dt><dd>Formulario OIRS digital, con registro automático en el sistema GPA</dd>
+      <dt>Normativa aplicable</dt><dd>Ley 19.880 · Ley 20.285 · DS 680/1990 · Ley 21.180 · Ley 19.628 · ISO 10002</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 2. METODOLOGÍA -->
+<section id="metodologia">
+  <div class="section-title"><span class="num">2</span><h2>Metodología de trabajo</h2></div>
+  <div class="card">
+    <p>Tres etapas secuenciales con apoyo de IA generativa y revisión crítica:</p>
+    <div class="flow">
+      <div class="flow-step"><strong>1. SIPOC</strong><br>Caracterización del proceso<br><small>(Cláusula 4.4.1)</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><strong>2. FMEA Express</strong><br>Riesgos priorizados<br><small>(NPR = S × O × D)</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><strong>3. Procedimiento</strong><br>Documentación ISO<br><small>(Cláusulas 4.4.2 y 7.5)</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. SIPOC -->
+<section id="sipoc">
+  <div class="section-title"><span class="num">3</span><h2>SIPOC — Caracterización del proceso (4.4.1)</h2></div>
+  <div class="sipoc">
+    <div class="sipoc-col s-col">
+      <h4>S — Proveedores</h4>
+      <ul>
+        <li>Usuario externo</li>
+        <li>Formulario OIRS / sistema GPA</li>
+        <li>Áreas técnicas internas</li>
+        <li>Marco normativo</li>
+      </ul>
+    </div>
+    <div class="sipoc-col i-col">
+      <h4>I — Entradas</h4>
+      <ul>
+        <li>Solicitud (consulta, reclamo, sugerencia, felicitación, acceso a info)</li>
+        <li>Datos del solicitante</li>
+        <li>Antecedentes adjuntos</li>
+        <li>Normativa y plazo legal</li>
+      </ul>
+    </div>
+    <div class="sipoc-col p-col">
+      <h4>P — Proceso</h4>
+      <ol style="padding-left:1.1rem">
+        <li>Registro y análisis inicial (GPA)</li>
+        <li>Determinación de competencia</li>
+        <li>Respuesta (Encargado OIRS o especialista)</li>
+        <li>Cierre y seguimiento</li>
+      </ol>
+    </div>
+    <div class="sipoc-col o-col">
+      <h4>O — Salidas</h4>
+      <ul>
+        <li>Respuesta formal</li>
+        <li>Derivación a organismo competente</li>
+        <li>Registro en GPA</li>
+        <li>Datos para estadística</li>
+        <li>Encuesta de satisfacción</li>
+      </ul>
+    </div>
+    <div class="sipoc-col c-col">
+      <h4>C — Clientes</h4>
+      <ul>
+        <li>Usuario externo</li>
+        <li>Áreas internas DGAC</li>
+        <li>Consejo para la Transparencia (CPLT)</li>
+        <li>Alta dirección (reportes)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 4. FMEA -->
+<section id="fmea">
+  <div class="section-title"><span class="num">4</span><h2>FMEA Express — Riesgos priorizados</h2></div>
+  <div class="card" style="overflow-x:auto">
+    <p style="margin-bottom:.7rem;font-size:.88rem">Escala 1 a 10. <strong>NPR = Severidad (S) × Ocurrencia (O) × Detección (D)</strong>. Detección alta = falla difícil de detectar = mayor riesgo.</p>
+    <table>
+      <thead>
+        <tr><th>Paso</th><th>Modo de falla</th><th>Efecto</th><th>S</th><th>O</th><th>D</th><th>NPR</th><th>Mitigación</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Cierre / seguimiento</td><td>No se mide satisfacción ni se cierra en GPA</td><td>Sin mejora; datos perdidos</td><td>5</td><td>6</td><td>7</td><td><span class="npr npr-high">210</span></td><td>Encuesta post-cierre obligatoria; informe mensual</td></tr>
+        <tr><td>Registro en GPA</td><td>Solicitud sin registrar o duplicada</td><td>Sin trazabilidad; incumple plazo</td><td>8</td><td>4</td><td>6</td><td><span class="npr npr-high">192</span></td><td>Registro automático en GPA; validación de campos</td></tr>
+        <tr><td>Respuesta</td><td>Fuera de plazo legal (Ley 19.880/20.285)</td><td>Reclamo CPLT; sanción</td><td>9</td><td>5</td><td>4</td><td><span class="npr npr-med">180</span></td><td>Alertas de plazo en GPA; panel de vencimientos</td></tr>
+        <tr><td>Derivación</td><td>Área equivocada</td><td>Atraso; rebote entre áreas</td><td>6</td><td>6</td><td>5</td><td><span class="npr npr-med">180</span></td><td>Matriz de áreas por tipo de solicitud; SLA interno</td></tr>
+        <tr><td>Respuesta al usuario</td><td>Incompleta o poco clara</td><td>Reapertura; insatisfacción</td><td>6</td><td>5</td><td>6</td><td><span class="npr npr-med">180</span></td><td>Plantillas estandarizadas + revisión por par</td></tr>
+        <tr><td>Competencia</td><td>No se detecta falta de competencia</td><td>Sin derivar al organismo correcto</td><td>7</td><td>5</td><td>5</td><td><span class="npr npr-med">175</span></td><td>Criterios de competencia documentados</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 5. PROCEDIMIENTO -->
+<section id="procedimiento">
+  <div class="section-title"><span class="num">5</span><h2>Procedimiento documentado (4.4.2 y 7.5)</h2></div>
+  <div class="card">
+    <p style="margin-bottom:.5rem"><strong>PR-AUE-05</strong> · Versión 01 · 23-06-2026 · Elaboró: Grupo 5</p>
+    <h3>Objetivo</h3>
+    <p>Gestionar y resolver solicitudes de usuarios externos dentro de los plazos legales, asegurando trazabilidad y satisfacción.</p>
+    <h3 style="margin-top:.8rem">Alcance</h3>
+    <p>Desde la recepción por formulario OIRS hasta el cierre y medición de satisfacción. Aplica a consultas, reclamos, sugerencias, felicitaciones y solicitudes de acceso a la información.</p>
+    <h3 style="margin-top:.8rem">Responsabilidades</h3>
+    <ul style="margin:.4rem 0 .8rem 1.5rem">
+      <li><strong>Encargado OIRS nacional:</strong> registro en GPA, análisis inicial, determinación de competencia y respuesta.</li>
+      <li><strong>Especialistas de área:</strong> análisis técnico y elaboración de respuesta especializada.</li>
+      <li><strong>Jefatura:</strong> control de plazos y cierre en GPA.</li>
+    </ul>
+    <h3>Flujo del proceso</h3>
+    <div class="flow" style="margin:1rem 0">
+      <div class="flow-step">Registro y análisis inicial en GPA</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">Determinación de competencia</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">Respuesta (Enc. OIRS o especialista)</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">Revisión y envío</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">Cierre + encuesta + estadística</div>
+    </div>
+    <h3>Información documentada</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.5rem">
+      <div style="background:#e8f4fd;padding:.8rem;border-radius:8px">
+        <strong style="color:var(--pri)">Se MANTIENE (4.4.2 a)</strong>
+        <ul style="margin-top:.3rem;padding-left:1.2rem;font-size:.88rem">
+          <li>Procedimiento</li><li>Plantillas</li><li>Criterios de competencia</li>
+        </ul>
+      </div>
+      <div style="background:#e3f2e1;padding:.8rem;border-radius:8px">
+        <strong style="color:#27ae60">Se CONSERVA (4.4.2 b)</strong>
+        <ul style="margin-top:.3rem;padding-left:1.2rem;font-size:.88rem">
+          <li>Registro en GPA</li><li>Respuestas enviadas</li><li>Encuestas</li><li>Informes mensuales</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. KPIs -->
+<section id="kpis">
+  <div class="section-title"><span class="num">6</span><h2>Objetivos de calidad e indicadores (6.2 y 9.1.1)</h2></div>
+  <div class="kpi-cards">
+    <div class="kpi"><div class="val">≥ 95%</div><div class="label">Respuestas a tiempo</div></div>
+    <div class="kpi"><div class="val">100%</div><div class="label">Solicitudes con folio en GPA</div></div>
+    <div class="kpi"><div class="val">≥ 90%</div><div class="label">Derivaciones dentro del SLA</div></div>
+    <div class="kpi"><div class="val">≤ 5%</div><div class="label">Solicitudes reabiertas</div></div>
+    <div class="kpi"><div class="val">≥ 80%</div><div class="label">Cobertura medición satisfacción</div></div>
+    <div class="kpi"><div class="val">≥ 4,0/5</div><div class="label">Índice de satisfacción</div></div>
+  </div>
+  <div class="card" style="margin-top:1rem;overflow-x:auto">
+    <table>
+      <thead><tr><th>Objetivo (6.2)</th><th>Indicador</th><th>Fórmula</th><th>Meta</th><th>Frecuencia</th><th>Responsable</th></tr></thead>
+      <tbody>
+        <tr><td>Responder dentro del plazo legal</td><td>% respuestas a tiempo</td><td>(Respuestas en plazo / Total) × 100</td><td>≥ 95%</td><td>Mensual</td><td>Jefatura OIRS</td></tr>
+        <tr><td>Trazabilidad total</td><td>% solicitudes con folio en GPA</td><td>(Con folio / Total recibidas) × 100</td><td>100%</td><td>Mensual</td><td>Encargado OIRS</td></tr>
+        <tr><td>Derivar dentro del SLA</td><td>% derivaciones dentro del SLA (3 días)</td><td>(Derivaciones en SLA / Total) × 100</td><td>≥ 90%</td><td>Mensual</td><td>Jefatura OIRS</td></tr>
+        <tr><td>Reducir reaperturas</td><td>% solicitudes reabiertas</td><td>(Reabiertas / Total cerradas) × 100</td><td>≤ 5%</td><td>Mensual</td><td>Jefes de área</td></tr>
+        <tr><td>Medir satisfacción</td><td>Cobertura de medición</td><td>(Encuestas aplicadas / Total cierres) × 100</td><td>≥ 80%</td><td>Mensual</td><td>Encargado OIRS</td></tr>
+        <tr><td>Mejorar satisfacción</td><td>Índice de satisfacción</td><td>Promedio encuesta post-cierre (1 a 5)</td><td>≥ 4,0/5</td><td>Trimestral</td><td>Encargado OIRS</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 7. CONTROL 8.4 -->
+<section>
+  <div class="section-title"><span class="num">7</span><h2>Control de procesos externos (8.4)</h2></div>
+  <div class="card">
+    <p>La cláusula 8.4 aplica cuando parte del proceso depende de terceros (soporte del sistema GPA, formulario OIRS o mesa de ayuda externa). El control se ejerce mediante:</p>
+    <ul style="margin:.5rem 0 .5rem 1.5rem">
+      <li><strong>Acuerdos de nivel de servicio (SLA)</strong> con el proveedor</li>
+      <li><strong>Monitoreo de disponibilidad</strong> del sistema</li>
+      <li><strong>Verificación de plazos</strong> en derivaciones a organismos externos</li>
+    </ul>
+    <p>Si el proceso se ejecuta íntegramente con recursos internos, se declara que la cláusula <em>no aplica</em> y se justifica esa decisión.</p>
+  </div>
+</section>
+
+<!-- 8. MAPEO CLÁUSULAS -->
+<section id="clausulas">
+  <div class="section-title"><span class="num">8</span><h2>Mapeo de cláusulas ISO con evidencia</h2></div>
+  <div class="card">
+    <div class="clause"><span class="clause-id">4.4.1</span><div><strong>Definir proceso, entradas, salidas, secuencia e interacción</strong> — SIPOC (sección 3) y procedimiento (sección 5)</div></div>
+    <div class="clause"><span class="clause-id">4.4.2 a</span><div><strong>Mantener información documentada para operar</strong> — Procedimiento, plantillas y criterios de competencia</div></div>
+    <div class="clause"><span class="clause-id">4.4.2 b</span><div><strong>Conservar información documentada para confiar en su ejecución</strong> — Registro en GPA, respuestas, encuestas e informes</div></div>
+    <div class="clause"><span class="clause-id">7.5</span><div><strong>Crear y controlar información documentada</strong> — Procedimiento con código, versión, fecha y control de cambios</div></div>
+    <div class="clause"><span class="clause-id">6.2</span><div><strong>Objetivos de calidad medibles y coherentes</strong> — Tabla de objetivos e indicadores (sección 6)</div></div>
+    <div class="clause"><span class="clause-id">9.1.1</span><div><strong>Seguimiento, medición, análisis y evaluación</strong> — Indicadores con fórmula y frecuencia + informe mensual</div></div>
+    <div class="clause"><span class="clause-id">8.4</span><div><strong>Control de procesos suministrados externamente</strong> — Proveedores externos / justificación (sección 7)</div></div>
+  </div>
+</section>
+
+<!-- 9. NORMATIVA -->
+<section id="normativa">
+  <div class="section-title"><span class="num">9</span><h2>Marco normativo aplicable</h2></div>
+  <div class="card">
+    <div class="norm-item"><span class="norm-badge">Ley 19.880</span><div><strong>Procedimientos administrativos</strong> — Plazos y formalidades de la respuesta</div></div>
+    <div class="norm-item"><span class="norm-badge">Ley 20.285</span><div><strong>Transparencia / acceso a información</strong> — Solicitudes de información y sus plazos</div></div>
+    <div class="norm-item"><span class="norm-badge">DS 680/1990</span><div><strong>Crea las OIRS del Estado</strong> — Norma fundacional del proceso</div></div>
+    <div class="norm-item"><span class="norm-badge">Ley 21.180</span><div><strong>Transformación digital del Estado</strong> — Ingreso digital (formulario OIRS y sistema GPA)</div></div>
+    <div class="norm-item"><span class="norm-badge">Ley 19.628</span><div><strong>Protección de datos personales</strong> — Resguardo de datos del solicitante</div></div>
+    <div class="norm-item"><span class="norm-badge">ISO 10002</span><div><strong>Gestión de quejas (complementaria)</strong> — Refuerza el tratamiento de reclamos</div></div>
+  </div>
+</section>
+
+<!-- 10. IA -->
+<section id="ia">
+  <div class="section-title"><span class="num">10</span><h2>Evidencia de uso de IA con juicio crítico</h2></div>
+
+  <div class="ia-card">
+    <h3>SIPOC</h3>
+    <p class="prompt">"Genera un SIPOC para el proceso de atención y resolución de solicitudes de usuarios externos en un organismo público (DGAC)."</p>
+    <div class="revision"><strong>Revisión crítica:</strong> Omitió el plazo legal (Ley 20.285) y al Consejo para la Transparencia. Se agregaron como entrada/criterio y como cliente; se reemplazó "cliente" por "usuario externo".</div>
+  </div>
+
+  <div class="ia-card">
+    <h3>FMEA</h3>
+    <p class="prompt">"Lista al menos 6 modos de falla de un FMEA para la gestión de solicitudes y reclamos, con severidad, ocurrencia y detección."</p>
+    <div class="revision"><strong>Revisión crítica:</strong> Se recalibraron S, O y D según la realidad de la DGAC y se recalculó el NPR, priorizando las fallas de mayor riesgo (cierre 210, registro 192).</div>
+  </div>
+
+  <div class="ia-card">
+    <h3>Procedimiento</h3>
+    <p class="prompt">"Redacta la estructura de un procedimiento documentado conforme a ISO 9001:2015, cláusulas 4.4.2 y 7.5."</p>
+    <div class="revision"><strong>Revisión crítica:</strong> Se ajustó a los incisos 4.4.2 (a) mantener y (b) conservar, vinculando cada registro con el proceso real (registro en GPA, respuestas, encuestas).</div>
+  </div>
+
+  <div class="ia-card">
+    <h3>Indicadores</h3>
+    <p class="prompt">"Propón objetivos de calidad e indicadores medibles (cláusulas 6.2 y 9.1.1) para un proceso con plazos de respuesta."</p>
+    <div class="revision"><strong>Revisión crítica:</strong> Se añadió fórmula, meta, frecuencia y responsable a cada indicador, alineando las metas con los plazos legales.</div>
+  </div>
+
+  <div class="ia-card">
+    <h3>KPIs adicionales</h3>
+    <p class="prompt">"Genera una tabla de KPIs con indicador, fórmula, meta, frecuencia y responsable; y objetivos SMART alineados con la cláusula 6.2."</p>
+    <div class="revision"><strong>Revisión crítica:</strong> La IA cubría solo indicadores evidentes. El grupo agregó dos KPIs faltantes: cobertura de medición de satisfacción (NPR 210) y % de derivaciones dentro del SLA (NPR 175), reformulando los objetivos como SMART.</div>
+  </div>
+
+  <div class="ia-card">
+    <h3>Cláusula 8.4</h3>
+    <p class="prompt">"¿Cómo aplica la cláusula 8.4 si el proceso usa el sistema GPA o un proveedor de TI externo?"</p>
+    <div class="revision"><strong>Revisión crítica:</strong> Se concretó con SLA, monitoreo de disponibilidad y verificación de plazos, y se definió el criterio para declarar "no aplica" si todo es interno.</div>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <p><strong>Grupo 5 — Dirección General de Aeronáutica Civil (DGAC)</strong></p>
+  <p>Aplicación de ISO 9001:2015 · Junio 2026</p>
+</footer>
+
+</body>
+</html>
