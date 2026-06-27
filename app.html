@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OIRS DGAC — Sistema de Gestión de Solicitudes</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--pri:#0d3b66;--sec:#1a6fb5;--acc:#f4d35e;--bg:#f0f2f5;--card:#fff;--txt:#2d3436;--muted:#636e72;--border:#dee2e6;--green:#27ae60;--red:#e74c3c;--orange:#f39c12;--purple:#8e44ad}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+a{color:var(--sec);text-decoration:none;cursor:pointer}
+
+/* LAYOUT */
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;background:var(--pri);color:#fff;padding:0;flex-shrink:0;position:fixed;height:100vh;overflow-y:auto;z-index:50}
+.sidebar .logo{padding:1.2rem 1rem;border-bottom:1px solid rgba(255,255,255,.1);text-align:center}
+.sidebar .logo h2{font-size:1.1rem}
+.sidebar .logo small{opacity:.7;font-size:.75rem}
+.sidebar nav a{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem;color:rgba(255,255,255,.7);font-size:.88rem;border-left:3px solid transparent;transition:.2s}
+.sidebar nav a:hover,.sidebar nav a.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:var(--acc)}
+.sidebar nav a .icon{font-size:1.1rem;width:24px;text-align:center}
+.main{margin-left:240px;flex:1;padding:1.5rem}
+
+/* HEADER */
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:.5rem}
+.page-header h1{font-size:1.5rem;color:var(--pri)}
+.btn{padding:.5rem 1rem;border:none;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:600;transition:.2s;display:inline-flex;align-items:center;gap:.4rem}
+.btn-pri{background:var(--sec);color:#fff}.btn-pri:hover{background:var(--pri)}
+.btn-acc{background:var(--acc);color:var(--pri)}.btn-acc:hover{background:#e6c34d}
+.btn-sm{padding:.3rem .7rem;font-size:.78rem}
+.btn-outline{background:transparent;border:1.5px solid var(--sec);color:var(--sec)}.btn-outline:hover{background:var(--sec);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-red{background:var(--red);color:#fff}
+
+/* CARDS */
+.card{background:var(--card);border-radius:12px;padding:1.3rem;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:1rem;border:1px solid var(--border)}
+.card h3{color:var(--pri);margin-bottom:.6rem;font-size:1.05rem}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat{background:var(--card);border-radius:12px;padding:1.2rem;border:1px solid var(--border);border-top:4px solid var(--sec)}
+.stat .val{font-size:2rem;font-weight:700;color:var(--pri)}
+.stat .label{font-size:.8rem;color:var(--muted)}
+.stat .trend{font-size:.78rem;margin-top:.2rem}
+.trend-up{color:var(--green)}
+.trend-down{color:var(--red)}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th{background:var(--pri);color:#fff;padding:.6rem .7rem;text-align:left;font-weight:600;white-space:nowrap}
+td{padding:.55rem .7rem;border-bottom:1px solid var(--border)}
+tr:hover td{background:#f0f7ff}
+.badge{padding:.2rem .5rem;border-radius:12px;font-size:.72rem;font-weight:600;white-space:nowrap}
+.badge-consulta{background:#e3f2fd;color:#1565c0}
+.badge-reclamo{background:#fce4ec;color:#c62828}
+.badge-sugerencia{background:#e8f5e9;color:#2e7d32}
+.badge-felicitacion{background:#fff8e1;color:#f57f17}
+.badge-transparencia{background:#f3e5f5;color:#6a1b9a}
+.status{padding:.2rem .6rem;border-radius:12px;font-size:.72rem;font-weight:600}
+.st-recibida{background:#e3f2fd;color:#1565c0}
+.st-analisis{background:#fff3e0;color:#e65100}
+.st-derivada{background:#f3e5f5;color:#6a1b9a}
+.st-respondida{background:#e8f5e9;color:#2e7d32}
+.st-cerrada{background:#e0e0e0;color:#424242}
+.st-vencida{background:#ffebee;color:#c62828}
+
+/* TABS */
+.tabs{display:flex;gap:.3rem;margin-bottom:1rem;border-bottom:2px solid var(--border);padding-bottom:0}
+.tab{padding:.5rem 1rem;cursor:pointer;font-size:.88rem;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--muted);font-weight:500;transition:.2s}
+.tab:hover{color:var(--pri)}
+.tab.active{color:var(--sec);border-bottom-color:var(--sec);font-weight:600}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:2rem}
+.timeline::before{content:'';position:absolute;left:.6rem;top:0;bottom:0;width:2px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:1.2rem;padding-left:1rem}
+.tl-item::before{content:'';position:absolute;left:-1.65rem;top:.3rem;width:14px;height:14px;border-radius:50%;border:2px solid var(--sec);background:#fff;z-index:1}
+.tl-item.done::before{background:var(--green);border-color:var(--green)}
+.tl-item.current::before{background:var(--orange);border-color:var(--orange);box-shadow:0 0 0 4px rgba(243,156,18,.2)}
+.tl-item .tl-date{font-size:.75rem;color:var(--muted)}
+.tl-item .tl-title{font-weight:600;font-size:.9rem}
+.tl-item .tl-desc{font-size:.82rem;color:var(--muted)}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;justify-content:center;align-items:flex-start;padding:2rem;overflow-y:auto}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:750px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:#fff;border-radius:14px 14px 0 0;z-index:1}
+.modal-header h2{font-size:1.15rem;color:var(--pri)}
+.modal-close{background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--muted);padding:.2rem}
+.modal-body{padding:1.5rem}
+
+/* DOCS */
+.doc-item{display:flex;align-items:center;gap:.8rem;padding:.7rem;border:1px solid var(--border);border-radius:8px;margin-bottom:.5rem;transition:.2s}
+.doc-item:hover{border-color:var(--sec);background:#f8fbff}
+.doc-icon{font-size:1.5rem}
+.doc-info{flex:1}
+.doc-info .name{font-weight:600;font-size:.88rem}
+.doc-info .meta{font-size:.75rem;color:var(--muted)}
+
+/* FLOW DIAGRAM */
+.flow-diagram{display:flex;align-items:center;gap:.3rem;overflow-x:auto;padding:.5rem 0;flex-wrap:wrap;justify-content:center}
+.flow-node{padding:.6rem 1rem;border-radius:8px;font-size:.78rem;text-align:center;font-weight:600;min-width:120px;border:2px solid transparent}
+.flow-node.completed{background:#e8f5e9;color:#2e7d32;border-color:#a5d6a7}
+.flow-node.active{background:#fff3e0;color:#e65100;border-color:#ffb74d;animation:pulse 1.5s infinite}
+.flow-node.pending{background:#f5f5f5;color:#9e9e9e;border-color:#e0e0e0}
+.flow-arrow{color:var(--sec);font-weight:700;font-size:1.1rem}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,152,0,.3)}50%{box-shadow:0 0 0 8px rgba(255,152,0,0)}}
+
+/* SATISFACTION */
+.stars{color:var(--acc);font-size:1.2rem;letter-spacing:2px}
+.bar-chart{margin-top:.5rem}
+.bar-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.4rem;font-size:.82rem}
+.bar-label{width:100px;text-align:right;color:var(--muted)}
+.bar-track{flex:1;background:#eee;height:20px;border-radius:10px;overflow:hidden}
+.bar-fill{height:100%;border-radius:10px;display:flex;align-items:center;padding-left:.5rem;font-size:.72rem;color:#fff;font-weight:600}
+.bar-val{width:40px;font-weight:600;font-size:.82rem}
+
+/* SEARCH */
+.search{display:flex;gap:.5rem;margin-bottom:1rem}
+.search input{flex:1;padding:.5rem .8rem;border:1.5px solid var(--border);border-radius:8px;font-size:.88rem}
+.search input:focus{outline:none;border-color:var(--sec)}
+select{padding:.5rem .8rem;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;background:#fff}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sidebar{display:none}
+  .main{margin-left:0}
+  .stats{grid-template-columns:1fr 1fr}
+  .flow-diagram{flex-direction:column}
+  .flow-arrow{transform:rotate(90deg)}
+}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:768px){.grid-2{grid-template-columns:1fr}}
+
+/* SEMÁFORO */
+.semaforo{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:.4rem}
+.sem-verde{background:var(--green)}
+.sem-amarillo{background:var(--orange)}
+.sem-rojo{background:var(--red)}
+
+/* FORM */
+.form-label{display:block;font-weight:600;font-size:.85rem;margin-bottom:.3rem;color:var(--pri)}
+.form-input{width:100%;padding:.5rem .7rem;border:1.5px solid var(--border);border-radius:8px;font-size:.88rem;font-family:inherit;transition:.2s}
+.form-input:focus{outline:none;border-color:var(--sec);box-shadow:0 0 0 3px rgba(26,111,181,.1)}
+textarea.form-input{resize:vertical}
+.step-action{background:#f8fbff;border:1.5px solid var(--sec);border-radius:10px;padding:1rem;margin-bottom:.5rem}
+.step-action h4{color:var(--sec);margin-bottom:.5rem}
+.checklist-item{display:flex;align-items:center;gap:.5rem;padding:.4rem 0;font-size:.88rem;cursor:pointer}
+.checklist-item input[type=checkbox]{width:18px;height:18px;accent-color:var(--sec)}
+
+/* PRINT */
+.no-print{}
+@media print{.sidebar,.no-print{display:none!important}.main{margin-left:0!important}}
+</style>
+</head>
+<body>
+
+<div class="app">
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">
+    <h2>OIRS DGAC</h2>
+    <small>Sistema de Gestión ISO 9001</small>
+  </div>
+  <nav>
+    <a class="active" onclick="showPage('dashboard')" id="nav-dashboard"><span class="icon">📊</span> Dashboard</a>
+    <a onclick="showPage('solicitudes')" id="nav-solicitudes"><span class="icon">📋</span> Solicitudes</a>
+    <a onclick="showPage('flujo')" id="nav-flujo"><span class="icon">🔄</span> Flujo del Proceso</a>
+    <a onclick="showPage('documentos')" id="nav-documentos"><span class="icon">📁</span> Documentación</a>
+    <a onclick="showPage('indicadores')" id="nav-indicadores"><span class="icon">📈</span> KPIs e Indicadores</a>
+    <a onclick="showPage('trazabilidad')" id="nav-trazabilidad"><span class="icon">🔍</span> Trazabilidad</a>
+    <a onclick="showPage('satisfaccion')" id="nav-satisfaccion"><span class="icon">⭐</span> Satisfacción</a>
+    <a onclick="showPage('riesgos')" id="nav-riesgos"><span class="icon">⚠️</span> FMEA / Riesgos</a>
+    <a onclick="showPage('nuevo')" id="nav-nuevo" style="margin-top:.5rem;border-top:1px solid rgba(255,255,255,.1);padding-top:.8rem"><span class="icon">➕</span> Nuevo caso (Demo)</a>
+  </nav>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+<!-- ============ DASHBOARD ============ -->
+<div id="page-dashboard" class="page">
+  <div class="page-header">
+    <h1>📊 Dashboard — Junio 2026</h1>
+    <span style="font-size:.85rem;color:var(--muted)">Última actualización: 27-06-2026 09:15</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="val">47</div>
+      <div class="label">Solicitudes del mes</div>
+      <div class="trend trend-up">↑ 12% vs mayo</div>
+    </div>
+    <div class="stat" style="border-top-color:var(--green)">
+      <div class="val" style="color:var(--green)">96.2%</div>
+      <div class="label">Respuestas a tiempo</div>
+      <div class="trend trend-up">✓ Meta ≥ 95%</div>
+    </div>
+    <div class="stat" style="border-top-color:var(--acc)">
+      <div class="val" style="color:var(--orange)">4.3/5</div>
+      <div class="label">Satisfacción usuario</div>
+      <div class="trend trend-up">✓ Meta ≥ 4.0</div>
+    </div>
+    <div class="stat" style="border-top-color:var(--purple)">
+      <div class="val" style="color:var(--purple)">3.8%</div>
+      <div class="label">Solicitudes reabiertas</div>
+      <div class="trend trend-up">✓ Meta ≤ 5%</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Solicitudes por tipo</h3>
+      <div class="bar-chart">
+        <div class="bar-row"><span class="bar-label">Consultas</span><div class="bar-track"><div class="bar-fill" style="width:55%;background:var(--sec)">55%</div></div><span class="bar-val">26</span></div>
+        <div class="bar-row"><span class="bar-label">Reclamos</span><div class="bar-track"><div class="bar-fill" style="width:21%;background:var(--red)">21%</div></div><span class="bar-val">10</span></div>
+        <div class="bar-row"><span class="bar-label">Transparencia</span><div class="bar-track"><div class="bar-fill" style="width:13%;background:var(--purple)">13%</div></div><span class="bar-val">6</span></div>
+        <div class="bar-row"><span class="bar-label">Sugerencias</span><div class="bar-track"><div class="bar-fill" style="width:6%;background:var(--green)">6%</div></div><span class="bar-val">3</span></div>
+        <div class="bar-row"><span class="bar-label">Felicitaciones</span><div class="bar-track"><div class="bar-fill" style="width:4%;background:var(--orange)">4%</div></div><span class="bar-val">2</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Semáforo de plazos</h3>
+      <table>
+        <thead><tr><th>Estado</th><th>Cant.</th><th>%</th></tr></thead>
+        <tbody>
+          <tr><td><span class="semaforo sem-verde"></span>En plazo (≤ 15 días)</td><td>38</td><td>80.9%</td></tr>
+          <tr><td><span class="semaforo sem-amarillo"></span>Por vencer (16-19 días)</td><td>5</td><td>10.6%</td></tr>
+          <tr><td><span class="semaforo sem-rojo"></span>Vencidas (≥ 20 días)</td><td>2</td><td>4.3%</td></tr>
+          <tr><td><span class="semaforo sem-verde"></span>Cerradas a tiempo</td><td>42</td><td>89.4%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Últimas solicitudes</h3>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Folio</th><th>Fecha</th><th>Tipo</th><th>Asunto</th><th>Estado</th><th>Plazo</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><strong>OIRS-2026-047</strong></td><td>26-06</td><td><span class="badge badge-reclamo">Reclamo</span></td><td>Demora en certificación de aeronavegabilidad</td><td><span class="status st-analisis">En análisis</span></td><td><span class="semaforo sem-verde"></span>2 días</td><td><a onclick="openCase('047')">Ver →</a></td></tr>
+        <tr><td><strong>OIRS-2026-046</strong></td><td>25-06</td><td><span class="badge badge-consulta">Consulta</span></td><td>Requisitos para licencia de piloto comercial</td><td><span class="status st-respondida">Respondida</span></td><td><span class="semaforo sem-verde"></span>3 días</td><td><a onclick="openCase('046')">Ver →</a></td></tr>
+        <tr><td><strong>OIRS-2026-045</strong></td><td>24-06</td><td><span class="badge badge-transparencia">Transparencia</span></td><td>Estadísticas de incidentes aéreos 2025</td><td><span class="status st-derivada">Derivada</span></td><td><span class="semaforo sem-verde"></span>4 días</td><td><a onclick="openCase('045')">Ver →</a></td></tr>
+        <tr><td><strong>OIRS-2026-044</strong></td><td>23-06</td><td><span class="badge badge-sugerencia">Sugerencia</span></td><td>Mejorar formulario web para solicitudes</td><td><span class="status st-cerrada">Cerrada</span></td><td><span class="semaforo sem-verde"></span>5 días</td><td><a onclick="openCase('044')">Ver →</a></td></tr>
+        <tr><td><strong>OIRS-2026-043</strong></td><td>20-06</td><td><span class="badge badge-reclamo">Reclamo</span></td><td>No se respondió solicitud anterior OIRS-2026-031</td><td><span class="status st-cerrada">Cerrada</span></td><td><span class="semaforo sem-amarillo"></span>17 días</td><td><a onclick="openCase('043')">Ver →</a></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SOLICITUDES ============ -->
+<div id="page-solicitudes" class="page" style="display:none">
+  <div class="page-header">
+    <h1>📋 Registro de Solicitudes (GPA)</h1>
+    <button class="btn btn-pri" onclick="openNewCase()">+ Nueva solicitud</button>
+  </div>
+
+  <div class="search">
+    <input type="text" placeholder="Buscar por folio, nombre o asunto..." id="searchInput" oninput="filterTable()">
+    <select id="filterType" onchange="filterTable()">
+      <option value="">Todos los tipos</option>
+      <option value="Consulta">Consulta</option>
+      <option value="Reclamo">Reclamo</option>
+      <option value="Sugerencia">Sugerencia</option>
+      <option value="Felicitación">Felicitación</option>
+      <option value="Transparencia">Transparencia</option>
+    </select>
+    <select id="filterStatus" onchange="filterTable()">
+      <option value="">Todos los estados</option>
+      <option value="Recibida">Recibida</option>
+      <option value="En análisis">En análisis</option>
+      <option value="Derivada">Derivada</option>
+      <option value="Respondida">Respondida</option>
+      <option value="Cerrada">Cerrada</option>
+    </select>
+  </div>
+
+  <div class="card" style="overflow-x:auto">
+    <table id="solicitudesTable">
+      <thead><tr><th>Folio GPA</th><th>Fecha ingreso</th><th>Solicitante</th><th>Tipo</th><th>Asunto</th><th>Área</th><th>Estado</th><th>Días</th><th>Acción</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============ FLUJO ============ -->
+<div id="page-flujo" class="page" style="display:none">
+  <div class="page-header"><h1>🔄 Flujo del Proceso OIRS</h1></div>
+
+  <div class="card">
+    <h3>Procedimiento PR-AUE-05 — Versión 01</h3>
+    <p style="color:var(--muted);font-size:.88rem;margin-bottom:1rem">Selecciona un caso de ejemplo para ver cómo avanza por cada etapa del proceso.</p>
+
+    <div style="margin-bottom:1rem">
+      <select id="flowCase" onchange="updateFlow()" style="font-size:.9rem;padding:.5rem">
+        <option value="0">OIRS-2026-046 — Consulta: Requisitos licencia piloto (RESPONDIDA)</option>
+        <option value="1">OIRS-2026-047 — Reclamo: Demora certificación (EN ANÁLISIS)</option>
+        <option value="2">OIRS-2026-045 — Transparencia: Estadísticas incidentes (DERIVADA)</option>
+        <option value="3">OIRS-2026-041 — Reclamo: No competencia DGAC → derivada a JCA (DERIVADA EXTERNAMENTE)</option>
+      </select>
+    </div>
+
+    <div class="flow-diagram" id="flowDiagram"></div>
+  </div>
+
+  <div id="flowDetail" class="card" style="margin-top:1rem"></div>
+</div>
+
+<!-- ============ DOCUMENTOS ============ -->
+<div id="page-documentos" class="page" style="display:none">
+  <div class="page-header"><h1>📁 Gestión Documental (7.5)</h1></div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showDocTab('mantiene')">Se MANTIENE (4.4.2 a)</div>
+    <div class="tab" onclick="showDocTab('conserva')">Se CONSERVA (4.4.2 b)</div>
+    <div class="tab" onclick="showDocTab('control')">Control de cambios</div>
+  </div>
+
+  <div id="doc-mantiene">
+    <div class="card">
+      <h3>Información documentada que se MANTIENE para apoyar la operación</h3>
+      <div class="doc-item"><span class="doc-icon">📄</span><div class="doc-info"><div class="name">PR-AUE-05 — Procedimiento OIRS</div><div class="meta">Versión 01 · 23-06-2026 · Vigente · PDF</div></div><button class="btn btn-sm btn-outline" onclick="viewDoc('proc')">Ver</button></div>
+      <div class="doc-item"><span class="doc-icon">📋</span><div class="doc-info"><div class="name">Plantilla de respuesta estándar</div><div class="meta">TPL-RESP-01 · Versión 01 · Word</div></div><button class="btn btn-sm btn-outline" onclick="viewDoc('tpl-resp')">Ver</button></div>
+      <div class="doc-item"><span class="doc-icon">📋</span><div class="doc-info"><div class="name">Plantilla de derivación externa</div><div class="meta">TPL-DER-01 · Versión 01 · Word</div></div><button class="btn btn-sm btn-outline" onclick="viewDoc('tpl-der')">Ver</button></div>
+      <div class="doc-item"><span class="doc-icon">📊</span><div class="doc-info"><div class="name">Tabla de tipificación de solicitudes</div><div class="meta">TAB-TIP-01 · Versión 01 · Excel</div></div><button class="btn btn-sm btn-outline" onclick="viewDoc('tab-tip')">Ver</button></div>
+      <div class="doc-item"><span class="doc-icon">📊</span><div class="doc-info"><div class="name">Matriz de competencias por área</div><div class="meta">MAT-COMP-01 · Versión 01 · Excel</div></div><button class="btn btn-sm btn-outline" onclick="viewDoc('mat-comp')">Ver</button></div>
+      <div class="doc-item"><span class="doc-icon">📋</span><div class="doc-info"><div class="name">Checklist de admisibilidad</div><div class="meta">CHK-ADM-01 · Versión 01 · PDF</div></div><button class="btn btn-sm btn-outline" onclick="viewDoc('chk')">Ver</button></div>
+    </div>
+  </div>
+
+  <div id="doc-conserva" style="display:none">
+    <div class="card">
+      <h3>Información documentada que se CONSERVA como evidencia</h3>
+      <p style="color:var(--muted);font-size:.85rem;margin-bottom:1rem">Registros generados automáticamente por el sistema GPA para cada solicitud.</p>
+      <div class="doc-item"><span class="doc-icon">🗄️</span><div class="doc-info"><div class="name">Registro de solicitudes en GPA</div><div class="meta">47 registros en junio 2026 · Base de datos</div></div><button class="btn btn-sm btn-outline" onclick="showPage('solicitudes')">Ir a registros</button></div>
+      <div class="doc-item"><span class="doc-icon">📨</span><div class="doc-info"><div class="name">Respuestas enviadas</div><div class="meta">42 respuestas enviadas · Archivadas en GPA</div></div><button class="btn btn-sm btn-outline">Ver archivo</button></div>
+      <div class="doc-item"><span class="doc-icon">📝</span><div class="doc-info"><div class="name">Encuestas de satisfacción</div><div class="meta">35 encuestas completadas (83.3% cobertura) · Excel</div></div><button class="btn btn-sm btn-outline" onclick="showPage('satisfaccion')">Ver resultados</button></div>
+      <div class="doc-item"><span class="doc-icon">📊</span><div class="doc-info"><div class="name">Informe estadístico mensual — Mayo 2026</div><div class="meta">INF-EST-2026-05 · PDF · Aprobado</div></div><button class="btn btn-sm btn-outline" onclick="viewDoc('informe')">Ver</button></div>
+      <div class="doc-item"><span class="doc-icon">📊</span><div class="doc-info"><div class="name">Informe estadístico mensual — Junio 2026</div><div class="meta">INF-EST-2026-06 · En elaboración</div></div><span style="font-size:.8rem;color:var(--orange)">⏳ Pendiente</span></div>
+    </div>
+  </div>
+
+  <div id="doc-control" style="display:none">
+    <div class="card">
+      <h3>Control de cambios — Procedimiento PR-AUE-05</h3>
+      <table>
+        <thead><tr><th>Versión</th><th>Fecha</th><th>Descripción del cambio</th><th>Elaboró</th><th>Revisó</th><th>Aprobó</th></tr></thead>
+        <tbody>
+          <tr><td>01</td><td>23-06-2026</td><td>Emisión inicial del procedimiento</td><td>Grupo 5</td><td>Enc. OIRS</td><td>Jefatura DGAC</td></tr>
+          <tr style="opacity:.5"><td>02</td><td>(Planificada)</td><td>Incorporar retroalimentación del primer trimestre de operación</td><td>—</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ KPIs ============ -->
+<div id="page-indicadores" class="page" style="display:none">
+  <div class="page-header"><h1>📈 KPIs e Indicadores (6.2 y 9.1.1)</h1></div>
+
+  <div class="stats">
+    <div class="stat"><div class="val" style="color:var(--green)">96.2%</div><div class="label">% Respuestas a tiempo</div><div class="trend trend-up">Meta ≥ 95% ✓</div></div>
+    <div class="stat"><div class="val" style="color:var(--green)">100%</div><div class="label">Solicitudes con folio GPA</div><div class="trend trend-up">Meta 100% ✓</div></div>
+    <div class="stat" style="border-top-color:var(--orange)"><div class="val" style="color:var(--orange)">88.5%</div><div class="label">Derivaciones dentro del SLA</div><div class="trend trend-down">Meta ≥ 90% ✗</div></div>
+    <div class="stat"><div class="val" style="color:var(--green)">3.8%</div><div class="label">Solicitudes reabiertas</div><div class="trend trend-up">Meta ≤ 5% ✓</div></div>
+    <div class="stat"><div class="val" style="color:var(--green)">83.3%</div><div class="label">Cobertura medición satisfacción</div><div class="trend trend-up">Meta ≥ 80% ✓</div></div>
+    <div class="stat"><div class="val" style="color:var(--green)">4.3/5</div><div class="label">Índice de satisfacción</div><div class="trend trend-up">Meta ≥ 4.0 ✓</div></div>
+  </div>
+
+  <div class="card">
+    <h3>Detalle de indicadores — Junio 2026</h3>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Indicador</th><th>Fórmula</th><th>Resultado</th><th>Meta</th><th>Cumple</th><th>Frecuencia</th><th>Responsable</th></tr></thead>
+      <tbody>
+        <tr><td>% respuestas a tiempo</td><td>(Resp. en plazo / Total) × 100</td><td><strong>96.2%</strong></td><td>≥ 95%</td><td style="color:var(--green);font-weight:700">✓ SÍ</td><td>Mensual</td><td>Jefatura OIRS</td></tr>
+        <tr><td>% con folio único GPA</td><td>(Con folio / Total) × 100</td><td><strong>100%</strong></td><td>100%</td><td style="color:var(--green);font-weight:700">✓ SÍ</td><td>Mensual</td><td>Enc. OIRS</td></tr>
+        <tr><td>% derivaciones en SLA (3 días)</td><td>(En SLA / Total deriv.) × 100</td><td><strong>88.5%</strong></td><td>≥ 90%</td><td style="color:var(--red);font-weight:700">✗ NO</td><td>Mensual</td><td>Jefatura OIRS</td></tr>
+        <tr><td>% solicitudes reabiertas</td><td>(Reabiertas / Total cerradas) × 100</td><td><strong>3.8%</strong></td><td>≤ 5%</td><td style="color:var(--green);font-weight:700">✓ SÍ</td><td>Mensual</td><td>Jefes de área</td></tr>
+        <tr><td>Cobertura medición satisfacción</td><td>(Encuestas / Total cierres) × 100</td><td><strong>83.3%</strong></td><td>≥ 80%</td><td style="color:var(--green);font-weight:700">✓ SÍ</td><td>Mensual</td><td>Enc. OIRS</td></tr>
+        <tr><td>Índice de satisfacción</td><td>Promedio encuesta (1-5)</td><td><strong>4.3</strong></td><td>≥ 4.0</td><td style="color:var(--green);font-weight:700">✓ SÍ</td><td>Trimestral</td><td>Enc. OIRS</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="card" style="border-left:4px solid var(--orange)">
+    <h3>⚠️ Acción correctiva requerida</h3>
+    <p><strong>Indicador:</strong> % derivaciones dentro del SLA (3 días)</p>
+    <p><strong>Resultado:</strong> 88.5% — por debajo de la meta del 90%</p>
+    <p><strong>Causa raíz:</strong> 3 solicitudes de Transparencia fueron derivadas a Seguridad Operacional con 4-5 días de demora por falta de claridad en la matriz de competencias para solicitudes mixtas.</p>
+    <p><strong>Acción:</strong> Actualizar la matriz de competencias (MAT-COMP-01) incluyendo criterios para solicitudes que involucran más de un área técnica. Plazo: 15-07-2026.</p>
+  </div>
+</div>
+
+<!-- ============ TRAZABILIDAD ============ -->
+<div id="page-trazabilidad" class="page" style="display:none">
+  <div class="page-header"><h1>🔍 Trazabilidad de Caso</h1></div>
+
+  <div style="margin-bottom:1rem">
+    <select id="traceCase" onchange="updateTrace()" style="font-size:.9rem;padding:.5rem;width:100%;max-width:500px">
+      <option value="046">OIRS-2026-046 — Consulta respondida y cerrada</option>
+      <option value="047">OIRS-2026-047 — Reclamo en análisis</option>
+      <option value="045">OIRS-2026-045 — Transparencia derivada a especialista</option>
+      <option value="041">OIRS-2026-041 — Derivada externamente (no competencia)</option>
+    </select>
+  </div>
+
+  <div id="traceContent"></div>
+</div>
+
+<!-- ============ SATISFACCIÓN ============ -->
+<div id="page-satisfaccion" class="page" style="display:none">
+  <div class="page-header"><h1>⭐ Encuestas de Satisfacción</h1></div>
+
+  <div class="stats">
+    <div class="stat"><div class="val" style="color:var(--green)">4.3/5</div><div class="label">Promedio general</div></div>
+    <div class="stat"><div class="val">35/42</div><div class="label">Encuestas completadas</div><div class="trend">83.3% cobertura</div></div>
+    <div class="stat"><div class="val">91.4%</div><div class="label">Satisfechos (≥ 4)</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Distribución de respuestas</h3>
+      <div class="bar-chart">
+        <div class="bar-row"><span class="bar-label">⭐⭐⭐⭐⭐</span><div class="bar-track"><div class="bar-fill" style="width:45.7%;background:var(--green)">16</div></div><span class="bar-val">45.7%</span></div>
+        <div class="bar-row"><span class="bar-label">⭐⭐⭐⭐</span><div class="bar-track"><div class="bar-fill" style="width:31.4%;background:#66bb6a">11</div></div><span class="bar-val">31.4%</span></div>
+        <div class="bar-row"><span class="bar-label">⭐⭐⭐</span><div class="bar-track"><div class="bar-fill" style="width:14.3%;background:var(--orange)">5</div></div><span class="bar-val">14.3%</span></div>
+        <div class="bar-row"><span class="bar-label">⭐⭐</span><div class="bar-track"><div class="bar-fill" style="width:5.7%;background:#ef5350">2</div></div><span class="bar-val">5.7%</span></div>
+        <div class="bar-row"><span class="bar-label">⭐</span><div class="bar-track"><div class="bar-fill" style="width:2.9%;background:var(--red)">1</div></div><span class="bar-val">2.9%</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Satisfacción por tipo de solicitud</h3>
+      <table>
+        <thead><tr><th>Tipo</th><th>Promedio</th><th>Encuestas</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-consulta">Consulta</span></td><td><strong>4.5</strong> <span class="stars">★★★★★</span></td><td>20</td></tr>
+          <tr><td><span class="badge badge-sugerencia">Sugerencia</span></td><td><strong>4.3</strong> <span class="stars">★★★★☆</span></td><td>3</td></tr>
+          <tr><td><span class="badge badge-transparencia">Transparencia</span></td><td><strong>4.2</strong> <span class="stars">★★★★☆</span></td><td>4</td></tr>
+          <tr><td><span class="badge badge-reclamo">Reclamo</span></td><td><strong>3.8</strong> <span class="stars">★★★★☆</span></td><td>8</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Últimas encuestas recibidas</h3>
+    <table>
+      <thead><tr><th>Folio</th><th>Fecha encuesta</th><th>Tipo</th><th>Calificación</th><th>Comentario</th></tr></thead>
+      <tbody>
+        <tr><td>OIRS-2026-044</td><td>25-06-2026</td><td><span class="badge badge-sugerencia">Sugerencia</span></td><td><span class="stars">★★★★★</span></td><td>"Agradezco que tomaran en cuenta mi sugerencia"</td></tr>
+        <tr><td>OIRS-2026-043</td><td>24-06-2026</td><td><span class="badge badge-reclamo">Reclamo</span></td><td><span class="stars">★★★☆☆</span></td><td>"Respondieron pero tardaron bastante"</td></tr>
+        <tr><td>OIRS-2026-042</td><td>23-06-2026</td><td><span class="badge badge-consulta">Consulta</span></td><td><span class="stars">★★★★★</span></td><td>"Muy clara la información entregada"</td></tr>
+        <tr><td>OIRS-2026-040</td><td>22-06-2026</td><td><span class="badge badge-consulta">Consulta</span></td><td><span class="stars">★★★★☆</span></td><td>"Buena atención, podrían ser más rápidos"</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============ RIESGOS / FMEA ============ -->
+<div id="page-riesgos" class="page" style="display:none">
+  <div class="page-header"><h1>⚠️ FMEA Express — Gestión de Riesgos</h1></div>
+
+  <div class="card">
+    <h3>Mapa de riesgos priorizados por NPR</h3>
+    <p style="color:var(--muted);font-size:.85rem;margin-bottom:1rem">NPR = Severidad × Ocurrencia × Detección. Detección alta = difícil de detectar = mayor riesgo.</p>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Prioridad</th><th>Paso</th><th>Modo de falla</th><th>Efecto</th><th>S</th><th>O</th><th>D</th><th>NPR</th><th>Mitigación implementada</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>🔴 1</td><td>Cierre</td><td>No se mide satisfacción ni se cierra en GPA</td><td>Sin datos de mejora</td><td>5</td><td>6</td><td>7</td><td><span class="badge" style="background:#c62828;color:#fff">210</span></td><td>Encuesta post-cierre obligatoria en GPA + informe mensual</td><td><span class="status st-respondida">Implementado</span></td></tr>
+        <tr><td>🔴 2</td><td>Registro</td><td>Solicitud sin registrar o duplicada</td><td>Sin trazabilidad</td><td>8</td><td>4</td><td>6</td><td><span class="badge" style="background:#c62828;color:#fff">192</span></td><td>Registro automático en GPA con validación de campos</td><td><span class="status st-respondida">Implementado</span></td></tr>
+        <tr><td>🟠 3</td><td>Respuesta</td><td>Fuera de plazo legal</td><td>Reclamo CPLT</td><td>9</td><td>5</td><td>4</td><td><span class="badge" style="background:#e65100;color:#fff">180</span></td><td>Alertas de plazo (semáforo) en GPA</td><td><span class="status st-respondida">Implementado</span></td></tr>
+        <tr><td>🟠 3</td><td>Derivación</td><td>Área equivocada</td><td>Atraso, rebote</td><td>6</td><td>6</td><td>5</td><td><span class="badge" style="background:#e65100;color:#fff">180</span></td><td>Matriz de áreas por tipo de solicitud + SLA interno 3 días</td><td><span class="status st-analisis">En mejora</span></td></tr>
+        <tr><td>🟠 3</td><td>Respuesta</td><td>Incompleta o poco clara</td><td>Reapertura</td><td>6</td><td>5</td><td>6</td><td><span class="badge" style="background:#e65100;color:#fff">180</span></td><td>Plantillas estandarizadas + revisión por par</td><td><span class="status st-respondida">Implementado</span></td></tr>
+        <tr><td>🟡 6</td><td>Competencia</td><td>No se detecta falta de competencia</td><td>Sin derivar</td><td>7</td><td>5</td><td>5</td><td><span class="badge" style="background:#f57f17;color:#fff">175</span></td><td>Criterios de competencia documentados</td><td><span class="status st-respondida">Implementado</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ NUEVO CASO ============ -->
+<div id="page-nuevo" class="page" style="display:none">
+  <div class="page-header"><h1>➕ Crear nueva solicitud OIRS</h1></div>
+
+  <div id="newCaseForm">
+    <div class="card">
+      <h3>Paso 1 — Datos del solicitante</h3>
+      <div class="grid-2" style="gap:.8rem">
+        <div><label class="form-label">Nombre completo *</label><input class="form-input" id="nc-nombre" placeholder="Ej: Juan Pérez Morales"></div>
+        <div><label class="form-label">RUT *</label><input class="form-input" id="nc-rut" placeholder="Ej: 17.654.321-0"></div>
+        <div><label class="form-label">Email *</label><input class="form-input" id="nc-email" type="email" placeholder="Ej: juan@mail.com"></div>
+        <div><label class="form-label">Teléfono</label><input class="form-input" id="nc-telefono" placeholder="Ej: +56 9 1234 5678"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Paso 2 — Detalle de la solicitud</h3>
+      <div style="display:grid;gap:.8rem">
+        <div><label class="form-label">Tipo de solicitud *</label>
+          <select class="form-input" id="nc-tipo">
+            <option value="">— Seleccionar —</option>
+            <option>Consulta</option><option>Reclamo</option><option>Sugerencia</option><option>Felicitación</option><option>Transparencia</option>
+          </select>
+        </div>
+        <div><label class="form-label">Asunto *</label><input class="form-input" id="nc-asunto" placeholder="Describa brevemente su solicitud"></div>
+        <div><label class="form-label">Detalle</label><textarea class="form-input" id="nc-detalle" rows="4" placeholder="Proporcione toda la información relevante para su solicitud..."></textarea></div>
+        <div><label class="form-label">¿Adjunta documentos?</label>
+          <div style="border:2px dashed var(--border);border-radius:8px;padding:1.5rem;text-align:center;color:var(--muted);font-size:.85rem">
+            📎 Arrastre archivos aquí o haga clic para seleccionar (simulado)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:.8rem;justify-content:flex-end">
+      <button class="btn btn-outline" onclick="clearNewCase()">Limpiar</button>
+      <button class="btn btn-green" onclick="submitNewCase()" style="font-size:.95rem;padding:.6rem 1.5rem">📋 Registrar solicitud en GPA</button>
+    </div>
+  </div>
+
+  <!-- GESTIÓN DEL CASO CREADO -->
+  <div id="caseWorkflow" style="display:none">
+    <div class="card" style="border-left:5px solid var(--green);background:#f6fff8">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
+        <div>
+          <h3 id="wf-folio" style="color:var(--green)"></h3>
+          <p style="font-size:.85rem;color:var(--muted)" id="wf-asunto"></p>
+        </div>
+        <span class="status" id="wf-status" style="font-size:.85rem;padding:.3rem .8rem"></span>
+      </div>
+      <div id="wf-info" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.5rem;margin-top:.8rem;font-size:.85rem"></div>
+    </div>
+
+    <div class="card">
+      <h3>Flujo del proceso</h3>
+      <div class="flow-diagram" id="wf-flow"></div>
+    </div>
+
+    <div class="card" id="wf-action-card">
+      <h3 id="wf-action-title"></h3>
+      <p id="wf-action-desc" style="color:var(--muted);font-size:.88rem;margin-bottom:1rem"></p>
+      <div id="wf-action-content"></div>
+      <div style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap" id="wf-action-buttons"></div>
+    </div>
+
+    <div class="card">
+      <h3>📋 Registro de acciones (Trazabilidad)</h3>
+      <div class="timeline" id="wf-timeline"></div>
+    </div>
+
+    <div style="margin-top:1rem;display:flex;gap:.8rem;flex-wrap:wrap">
+      <button class="btn btn-pri" onclick="startNewCaseAgain()">➕ Crear otro caso</button>
+      <button class="btn btn-outline" onclick="showPage('solicitudes')">📋 Ver todos los registros</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Detalle</h2>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// DATA
+const solicitudes = [
+  {folio:'OIRS-2026-047',fecha:'26-06-2026',nombre:'Carlos Muñoz Ríos',rut:'12.345.678-9',tipo:'Reclamo',asunto:'Demora en certificación de aeronavegabilidad',area:'Seguridad Operacional',estado:'En análisis',dias:2,email:'carlos.munoz@mail.com'},
+  {folio:'OIRS-2026-046',fecha:'25-06-2026',nombre:'María González Tapia',rut:'15.678.901-2',tipo:'Consulta',asunto:'Requisitos para licencia de piloto comercial',area:'Licencias',estado:'Respondida',dias:3,email:'m.gonzalez@mail.com'},
+  {folio:'OIRS-2026-045',fecha:'24-06-2026',nombre:'ONG Cielos Seguros',rut:'76.543.210-K',tipo:'Transparencia',asunto:'Estadísticas de incidentes aéreos 2025',area:'Seguridad Operacional',estado:'Derivada',dias:4,email:'contacto@cielosseguros.cl'},
+  {folio:'OIRS-2026-044',fecha:'23-06-2026',nombre:'Andrea López Vega',rut:'18.901.234-5',tipo:'Sugerencia',asunto:'Mejorar formulario web para solicitudes',area:'OIRS',estado:'Cerrada',dias:5,email:'a.lopez@mail.com'},
+  {folio:'OIRS-2026-043',fecha:'20-06-2026',nombre:'Pedro Soto Cárdenas',rut:'9.876.543-1',tipo:'Reclamo',asunto:'No se respondió solicitud anterior OIRS-2026-031',area:'Meteorología',estado:'Cerrada',dias:17,email:'p.soto@mail.com'},
+  {folio:'OIRS-2026-042',fecha:'19-06-2026',nombre:'Javiera Rojas Pinto',rut:'16.789.012-3',tipo:'Consulta',asunto:'Horarios de atención aeropuerto regional',area:'OIRS',estado:'Cerrada',dias:2,email:'j.rojas@mail.com'},
+  {folio:'OIRS-2026-041',fecha:'18-06-2026',nombre:'Transportes Aéreos del Sur SpA',rut:'77.111.222-3',tipo:'Reclamo',asunto:'Cobro indebido en tasa de aterrizaje',area:'No competencia',estado:'Cerrada',dias:5,email:'legal@tasur.cl'},
+  {folio:'OIRS-2026-040',fecha:'17-06-2026',nombre:'Roberto Díaz Fernández',rut:'11.222.333-4',tipo:'Consulta',asunto:'Proceso para registrar un dron comercial',area:'Licencias',estado:'Cerrada',dias:4,email:'r.diaz@mail.com'},
+  {folio:'OIRS-2026-039',fecha:'15-06-2026',nombre:'Claudia Martínez Silva',rut:'14.555.666-7',tipo:'Felicitación',asunto:'Excelente atención en oficina Santiago',area:'OIRS',estado:'Cerrada',dias:1,email:'c.martinez@mail.com'},
+  {folio:'OIRS-2026-038',fecha:'13-06-2026',nombre:'Instituto de Aviación Civil',rut:'71.888.999-0',tipo:'Transparencia',asunto:'Presupuesto DGAC ejecutado 2025',area:'Administración',estado:'Cerrada',dias:12,email:'info@iac.cl'},
+];
+
+let nextFolio = 48;
+
+const traceData = {
+  '046': {
+    info: solicitudes[1],
+    timeline: [
+      {date:'25-06-2026 09:12',title:'Ingreso y registro automático en GPA',desc:'Folio OIRS-2026-046 asignado automáticamente. Campos validados. Tipo: Consulta.',done:true,docs:['Registro GPA #046']},
+      {date:'25-06-2026 09:30',title:'Análisis inicial — Encargado OIRS',desc:'Se verifica competencia: corresponde a la DGAC (Subdirección de Licencias). Información disponible directamente.',done:true,docs:['Checklist admisibilidad CHK-ADM-01']},
+      {date:'25-06-2026 10:15',title:'Elaboración de respuesta',desc:'El Encargado OIRS responde directamente usando la plantilla TPL-RESP-01. Se adjuntan requisitos vigentes según normativa.',done:true,docs:['Plantilla TPL-RESP-01','Respuesta formal']},
+      {date:'25-06-2026 14:00',title:'Revisión y envío',desc:'Respuesta revisada y enviada al correo del solicitante.',done:true,docs:['Correo enviado a m.gonzalez@mail.com']},
+      {date:'27-06-2026 09:00',title:'Cierre en GPA y encuesta',desc:'Solicitud cerrada en el sistema GPA. Encuesta de satisfacción enviada. Calificación recibida: 5/5.',done:true,docs:['Registro cierre GPA','Encuesta satisfacción (5/5)']},
+    ]
+  },
+  '047': {
+    info: solicitudes[0],
+    timeline: [
+      {date:'26-06-2026 14:22',title:'Ingreso y registro automático en GPA',desc:'Folio OIRS-2026-047 asignado. Tipo: Reclamo. Plazo legal: 20 días hábiles.',done:true,docs:['Registro GPA #047']},
+      {date:'26-06-2026 15:00',title:'Análisis inicial — Encargado OIRS',desc:'Se verifica competencia: corresponde a Seguridad Operacional. Se requiere análisis técnico → se deriva a especialista.',done:true,docs:['Checklist admisibilidad CHK-ADM-01']},
+      {date:'26-06-2026 15:30',title:'Derivación a Seguridad Operacional',desc:'Derivada al área técnica mediante el sistema GPA. SLA interno: 3 días para respuesta del área.',done:true,docs:['Derivación interna GPA','Matriz competencias MAT-COMP-01']},
+      {date:'—',title:'Análisis técnico y respuesta del área',desc:'Pendiente: el especialista de Seguridad Operacional debe elaborar la respuesta técnica.',done:false,current:true,docs:[]},
+      {date:'—',title:'Revisión, envío y cierre',desc:'Pendiente.',done:false,docs:[]},
+    ]
+  },
+  '045': {
+    info: solicitudes[2],
+    timeline: [
+      {date:'24-06-2026 11:05',title:'Ingreso y registro automático en GPA',desc:'Folio OIRS-2026-045 asignado. Tipo: Solicitud de acceso a información (Ley 20.285). Plazo: 20 días hábiles.',done:true,docs:['Registro GPA #045']},
+      {date:'24-06-2026 11:30',title:'Análisis inicial — Encargado OIRS',desc:'Solicitud de Transparencia. Se requieren datos estadísticos de Seguridad Operacional. Se deriva.',done:true,docs:['Checklist admisibilidad CHK-ADM-01']},
+      {date:'24-06-2026 12:00',title:'Derivación a Seguridad Operacional',desc:'Derivada al área técnica para recopilación de estadísticas. SLA: 3 días.',done:true,docs:['Derivación interna GPA']},
+      {date:'—',title:'Recopilación de datos y elaboración de respuesta',desc:'El especialista está compilando las estadísticas solicitadas del período 2025.',done:false,current:true,docs:[]},
+      {date:'—',title:'Revisión, envío y cierre',desc:'Pendiente.',done:false,docs:[]},
+    ]
+  },
+  '041': {
+    info: solicitudes[6],
+    timeline: [
+      {date:'18-06-2026 10:15',title:'Ingreso y registro automático en GPA',desc:'Folio OIRS-2026-041 asignado. Tipo: Reclamo. Asunto: cobro indebido en tasa de aterrizaje.',done:true,docs:['Registro GPA #041']},
+      {date:'18-06-2026 10:45',title:'Análisis inicial — Encargado OIRS',desc:'Se verifica competencia: las tasas de aterrizaje son materia de la Junta de Aeronáutica Civil (JAC), NO de la DGAC.',done:true,docs:['Checklist admisibilidad CHK-ADM-01','Criterios de competencia']},
+      {date:'18-06-2026 11:00',title:'Determinación: NO COMPETENCIA DGAC',desc:'Se determina que la solicitud no corresponde a la DGAC. Se deriva al organismo competente (JAC) y se informa al usuario.',done:true,docs:['Plantilla derivación TPL-DER-01']},
+      {date:'18-06-2026 14:30',title:'Respuesta al usuario + derivación externa',desc:'Se envía respuesta formal al usuario informando la derivación a la JAC, con datos de contacto. Se registra como "derivada por no competencia".',done:true,docs:['Respuesta formal','Oficio derivación a JAC']},
+      {date:'23-06-2026 09:00',title:'Cierre en GPA y encuesta',desc:'Cerrada en GPA. Encuesta enviada. Calificación: 4/5. Comentario: "Gracias por orientarme al organismo correcto".',done:true,docs:['Registro cierre GPA','Encuesta satisfacción (4/5)']},
+    ]
+  }
+};
+
+// ===================== WORKFLOW ENGINE =====================
+const areas = {'Consulta':'OIRS','Reclamo':'Seguridad Operacional','Sugerencia':'OIRS','Felicitación':'OIRS','Transparencia':'Seguridad Operacional'};
+const wfSteps = ['Registro en GPA','Análisis y competencia','Respuesta','Revisión y envío','Cierre y encuesta'];
+let activeCase = null;
+
+function now(){const d=new Date();return `${d.getDate().toString().padStart(2,'0')}-${(d.getMonth()+1).toString().padStart(2,'0')}-${d.getFullYear()} ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;}
+function today(){const d=new Date();return `${d.getDate().toString().padStart(2,'0')}-${(d.getMonth()+1).toString().padStart(2,'0')}-${d.getFullYear()}`;}
+
+function submitNewCase(){
+  const nombre=document.getElementById('nc-nombre').value.trim();
+  const rut=document.getElementById('nc-rut').value.trim();
+  const email=document.getElementById('nc-email').value.trim();
+  const tipo=document.getElementById('nc-tipo').value;
+  const asunto=document.getElementById('nc-asunto').value.trim();
+  const detalle=document.getElementById('nc-detalle').value.trim();
+  if(!nombre||!rut||!email||!tipo||!asunto){alert('Complete todos los campos obligatorios (*)');return;}
+  const folioNum=String(nextFolio).padStart(3,'0');
+  const folio='OIRS-2026-'+folioNum;
+  nextFolio++;
+  activeCase={folio,folioNum,nombre,rut,email,tipo,asunto,detalle,area:areas[tipo]||'OIRS',step:0,estado:'Recibida',fecha:today(),timeline:[],competencia:null,derivarArea:null,respuesta:'',satisfaccion:0};
+  solicitudes.unshift({folio,fecha:today(),nombre,rut,tipo,asunto,area:activeCase.area,estado:'Recibida',dias:0,email});
+  addTimelineEntry('Ingreso y registro automático en GPA',`Folio ${folio} asignado automáticamente por el sistema GPA. Campos validados correctamente. Tipo: ${tipo}. Plazo legal: ${tipo==='Felicitación'?'Sin plazo':'20 días hábiles'}.`,['Registro GPA #'+folioNum,'Validación de campos obligatorios']);
+  activeCase.step=1;
+  activeCase.estado='En análisis';
+  solicitudes[0].estado='En análisis';
+  document.getElementById('newCaseForm').style.display='none';
+  document.getElementById('caseWorkflow').style.display='block';
+  renderWorkflow();
+}
+
+function clearNewCase(){
+  ['nc-nombre','nc-rut','nc-email','nc-asunto','nc-detalle'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('nc-tipo').selectedIndex=0;
+}
+
+function startNewCaseAgain(){
+  activeCase=null;
+  document.getElementById('caseWorkflow').style.display='none';
+  document.getElementById('newCaseForm').style.display='block';
+  clearNewCase();
+}
+
+function addTimelineEntry(title,desc,docs){
+  activeCase.timeline.push({date:now(),title,desc,docs:docs||[]});
+}
+
+function renderWorkflow(){
+  const c=activeCase;
+  if(!c)return;
+  const typeCls=c.tipo==='Consulta'?'consulta':c.tipo==='Reclamo'?'reclamo':c.tipo==='Sugerencia'?'sugerencia':c.tipo==='Felicitación'?'felicitacion':'transparencia';
+  const stCls=c.estado==='Recibida'?'recibida':c.estado==='En análisis'?'analisis':c.estado==='Derivada'?'derivada':c.estado==='Respondida'?'respondida':'cerrada';
+
+  document.getElementById('wf-folio').textContent='✅ '+c.folio+' — Registrado en GPA';
+  document.getElementById('wf-asunto').textContent=c.asunto;
+  const stEl=document.getElementById('wf-status');
+  stEl.textContent=c.estado;stEl.className='status st-'+stCls;
+  document.getElementById('wf-info').innerHTML=`
+    <div><strong>Solicitante:</strong> ${c.nombre}</div><div><strong>RUT:</strong> ${c.rut}</div>
+    <div><strong>Tipo:</strong> <span class="badge badge-${typeCls}">${c.tipo}</span></div>
+    <div><strong>Área:</strong> ${c.area}</div><div><strong>Email:</strong> ${c.email}</div><div><strong>Fecha:</strong> ${c.fecha}</div>`;
+
+  // Flow diagram
+  let flowHtml='';
+  wfSteps.forEach((s,i)=>{
+    const cls=i<c.step?'completed':i===c.step?'active':'pending';
+    flowHtml+=`<div class="flow-node ${cls}">${(i+1)+'. '+s}</div>`;
+    if(i<wfSteps.length-1)flowHtml+='<span class="flow-arrow">→</span>';
+  });
+  document.getElementById('wf-flow').innerHTML=flowHtml;
+
+  // Action card
+  renderStepAction();
+
+  // Timeline
+  let tlHtml='';
+  c.timeline.forEach((t,i)=>{
+    tlHtml+=`<div class="tl-item done"><div class="tl-date">${t.date}</div><div class="tl-title">${t.title}</div><div class="tl-desc">${t.desc}</div>`;
+    if(t.docs.length)tlHtml+=`<div style="margin-top:.3rem">${t.docs.map(d=>`<span style="display:inline-block;background:#e3f2fd;color:#1565c0;padding:.15rem .4rem;border-radius:4px;font-size:.72rem;margin:.1rem .2rem .1rem 0">📄 ${d}</span>`).join('')}</div>`;
+    tlHtml+='</div>';
+  });
+  document.getElementById('wf-timeline').innerHTML=tlHtml;
+}
+
+function renderStepAction(){
+  const c=activeCase;
+  const titleEl=document.getElementById('wf-action-title');
+  const descEl=document.getElementById('wf-action-desc');
+  const contentEl=document.getElementById('wf-action-content');
+  const btnsEl=document.getElementById('wf-action-buttons');
+  const cardEl=document.getElementById('wf-action-card');
+
+  if(c.step>=5){
+    cardEl.style.borderLeft='5px solid var(--green)';
+    titleEl.textContent='✅ Proceso completado';
+    descEl.textContent='Esta solicitud ha completado todas las etapas del procedimiento PR-AUE-05.';
+    contentEl.innerHTML=`<div style="background:#e8f5e9;padding:1rem;border-radius:8px;font-size:.88rem">
+      <p><strong>Resumen del caso:</strong></p>
+      <ul style="margin:.5rem 0 0 1.2rem">
+        <li><strong>Folio:</strong> ${c.folio}</li>
+        <li><strong>Tipo:</strong> ${c.tipo}</li>
+        <li><strong>Competencia:</strong> ${c.competencia==='si'?'Sí — DGAC':'No — Derivada a organismo externo'}</li>
+        <li><strong>Etapas completadas:</strong> 5/5</li>
+        <li><strong>Satisfacción:</strong> ${c.satisfaccion}/5 ${'★'.repeat(c.satisfaccion)+'☆'.repeat(5-c.satisfaccion)}</li>
+        <li><strong>Documentos generados:</strong> ${c.timeline.reduce((a,t)=>a+t.docs.length,0)}</li>
+      </ul></div>`;
+    btnsEl.innerHTML='';
+    return;
+  }
+
+  cardEl.style.borderLeft='5px solid var(--sec)';
+
+  if(c.step===1){
+    titleEl.textContent='Paso 2 — Análisis inicial y determinación de competencia';
+    descEl.textContent='El Encargado OIRS revisa la solicitud y aplica el checklist de admisibilidad (CHK-ADM-01). Luego determina si la materia es de competencia de la DGAC.';
+    contentEl.innerHTML=`
+      <div class="step-action">
+        <h4>📋 Checklist de admisibilidad (CHK-ADM-01)</h4>
+        <label class="checklist-item"><input type="checkbox" checked> Campos obligatorios completos</label>
+        <label class="checklist-item"><input type="checkbox" checked> Tipo de solicitud identificado: <strong>${c.tipo}</strong></label>
+        <label class="checklist-item"><input type="checkbox" id="chk-comp"> ¿Es de competencia de la DGAC?</label>
+        <label class="checklist-item"><input type="checkbox" checked> Datos de contacto válidos</label>
+        <label class="checklist-item"><input type="checkbox" checked> Sin duplicados en el sistema</label>
+        <label class="checklist-item"><input type="checkbox" checked> Folio GPA asignado correctamente</label>
+      </div>
+      <div style="margin-top:.8rem">
+        <label class="form-label">¿La solicitud es de competencia de la DGAC?</label>
+        <div style="display:flex;gap:.8rem;margin-top:.3rem">
+          <label style="display:flex;align-items:center;gap:.3rem;cursor:pointer;font-size:.9rem"><input type="radio" name="competencia" value="si" checked> Sí, corresponde a la DGAC</label>
+          <label style="display:flex;align-items:center;gap:.3rem;cursor:pointer;font-size:.9rem"><input type="radio" name="competencia" value="no"> No, derivar a otro organismo</label>
+        </div>
+      </div>`;
+    btnsEl.innerHTML=`<button class="btn btn-pri" onclick="stepCompetencia()">Continuar al siguiente paso →</button>`;
+  }
+  else if(c.step===2){
+    if(c.competencia==='no'){
+      titleEl.textContent='Paso 3 — Derivación externa (no competencia)';
+      descEl.textContent='La solicitud no es competencia de la DGAC. Se informa al usuario y se deriva al organismo competente usando la plantilla TPL-DER-01.';
+      contentEl.innerHTML=`
+        <div class="step-action">
+          <h4>📄 Plantilla de derivación TPL-DER-01</h4>
+          <div style="border:2px solid var(--border);padding:1rem;border-radius:8px;font-size:.85rem;margin-top:.5rem;background:#fff">
+            <p><strong>REF:</strong> Derivación por no competencia — ${c.folio}</p>
+            <p style="margin-top:.5rem">Estimado/a ${c.nombre}:</p>
+            <p style="margin-top:.5rem">En relación con su solicitud ${c.folio}, le informamos que la materia consultada <strong>no es de competencia de la DGAC</strong>.</p>
+            <div style="margin-top:.5rem"><label class="form-label">Organismo competente:</label>
+              <input class="form-input" id="wf-organismo" value="Junta de Aeronáutica Civil (JAC)" placeholder="Ej: Junta de Aeronáutica Civil"></div>
+            <div style="margin-top:.5rem"><label class="form-label">Motivo de la derivación:</label>
+              <textarea class="form-input" id="wf-motivo-der" rows="2" placeholder="Explique por qué no es competencia de la DGAC">La materia consultada corresponde a las atribuciones de la Junta de Aeronáutica Civil según la normativa vigente.</textarea></div>
+          </div>
+        </div>`;
+      btnsEl.innerHTML=`<button class="btn btn-pri" onclick="stepDerivarExterno()">📨 Enviar derivación y respuesta →</button>`;
+    } else {
+      const needsSpecialist = c.tipo==='Reclamo'||c.tipo==='Transparencia';
+      titleEl.textContent='Paso 3 — '+(needsSpecialist?'Derivación a especialista y respuesta':'Elaboración de respuesta');
+      descEl.textContent=needsSpecialist
+        ?'La solicitud requiere análisis técnico. Se deriva al área competente y el especialista elabora la respuesta.'
+        :'El Encargado OIRS puede responder directamente usando la plantilla TPL-RESP-01.';
+      contentEl.innerHTML=`
+        ${needsSpecialist?`<div class="step-action" style="margin-bottom:.8rem">
+          <h4>🔀 Derivación interna al área: ${c.area}</h4>
+          <p style="font-size:.85rem;color:var(--muted)">SLA interno: 3 días hábiles. Se notifica al especialista del área.</p>
+          <div style="margin-top:.5rem"><label class="form-label">Área técnica asignada:</label>
+            <select class="form-input" id="wf-area-deriv">
+              <option ${c.area==='Seguridad Operacional'?'selected':''}>Seguridad Operacional</option>
+              <option ${c.area==='Licencias'?'selected':''}>Subdirección de Licencias</option>
+              <option ${c.area==='Meteorología'?'selected':''}>Dirección Meteorológica</option>
+              <option ${c.area==='Administración'?'selected':''}>Administración y Finanzas</option>
+              <option ${c.area==='Aeropuertos'?'selected':''}>Subdirección de Aeropuertos</option>
+            </select></div>
+        </div>`:''}
+        <div class="step-action">
+          <h4>📄 Respuesta usando plantilla TPL-RESP-01</h4>
+          <div style="border:2px solid var(--border);padding:1rem;border-radius:8px;font-size:.85rem;margin-top:.5rem;background:#fff">
+            <p style="text-align:right;color:var(--muted)">Santiago, ${today()}</p>
+            <p><strong>REF:</strong> Respuesta a solicitud ${c.folio}</p>
+            <p style="margin-top:.5rem">Estimado/a ${c.nombre}:</p>
+            <p style="margin-top:.3rem;font-size:.82rem;color:var(--muted)">En relación con su solicitud referida a "${c.asunto}", informamos:</p>
+            <div style="margin-top:.5rem"><label class="form-label">Contenido de la respuesta:</label>
+              <textarea class="form-input" id="wf-respuesta" rows="4" placeholder="Redacte la respuesta al solicitante...">Se informa que su solicitud ha sido analizada por el área competente. A continuación se detalla la respuesta a su requerimiento según la normativa vigente aplicable.</textarea></div>
+          </div>
+        </div>`;
+      btnsEl.innerHTML=`<button class="btn btn-pri" onclick="stepResponder(${needsSpecialist})">📨 Enviar respuesta al solicitante →</button>`;
+    }
+  }
+  else if(c.step===3){
+    titleEl.textContent='Paso 4 — Revisión y envío formal';
+    descEl.textContent='La jefatura revisa la respuesta antes de su envío oficial al solicitante.';
+    contentEl.innerHTML=`
+      <div class="step-action">
+        <h4>✅ Revisión por jefatura</h4>
+        <label class="checklist-item"><input type="checkbox" checked> Respuesta coherente con la solicitud</label>
+        <label class="checklist-item"><input type="checkbox" checked> Normativa correctamente citada</label>
+        <label class="checklist-item"><input type="checkbox" checked> Lenguaje claro y respetuoso</label>
+        <label class="checklist-item"><input type="checkbox" checked> Dentro del plazo legal</label>
+        <label class="checklist-item"><input type="checkbox" checked> Revisión por par completada</label>
+      </div>
+      <div style="background:#e8f5e9;padding:.8rem;border-radius:8px;margin-top:.5rem;font-size:.85rem">
+        <strong>Canal de envío:</strong> Correo electrónico a ${c.email}<br>
+        <strong>Respuesta adjunta como:</strong> Oficio formal PDF + copia en GPA
+      </div>`;
+    btnsEl.innerHTML=`<button class="btn btn-pri" onclick="stepRevision()">✉️ Confirmar envío de respuesta →</button>`;
+  }
+  else if(c.step===4){
+    titleEl.textContent='Paso 5 — Cierre en GPA y encuesta de satisfacción';
+    descEl.textContent='Se cierra la solicitud en el sistema GPA y se envía la encuesta de satisfacción al usuario. Esto genera el registro estadístico para el informe mensual.';
+    contentEl.innerHTML=`
+      <div class="step-action">
+        <h4>⭐ Encuesta de satisfacción post-cierre</h4>
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:.5rem">El usuario ${c.nombre} completa la encuesta:</p>
+        <div style="margin-top:.5rem"><label class="form-label">Calificación del servicio (1-5):</label>
+          <div style="display:flex;gap:.3rem;margin-top:.3rem" id="wf-stars">
+            ${[1,2,3,4,5].map(n=>`<span onclick="setStar(${n})" style="cursor:pointer;font-size:2rem;color:${n<=4?'var(--acc)':'#ddd'}" data-star="${n}">${n<=4?'★':'☆'}</span>`).join('')}
+          </div>
+          <input type="hidden" id="wf-rating" value="4">
+        </div>
+        <div style="margin-top:.5rem"><label class="form-label">Comentario del usuario:</label>
+          <textarea class="form-input" id="wf-comentario" rows="2" placeholder="Comentario opcional del usuario...">Buena atención, se respondió de forma clara y oportuna.</textarea></div>
+      </div>
+      <div class="step-action">
+        <h4>📊 Registro estadístico</h4>
+        <label class="checklist-item"><input type="checkbox" checked> Registro de cierre en GPA</label>
+        <label class="checklist-item"><input type="checkbox" checked> Datos agregados al informe mensual INF-EST-2026-06</label>
+        <label class="checklist-item"><input type="checkbox" checked> Actualización de indicadores KPI</label>
+      </div>`;
+    btnsEl.innerHTML=`<button class="btn btn-green" onclick="stepCierre()" style="font-size:.95rem;padding:.6rem 1.5rem">✅ Cerrar solicitud en GPA</button>`;
+  }
+}
+
+function setStar(n){
+  document.getElementById('wf-rating').value=n;
+  document.querySelectorAll('#wf-stars span').forEach(s=>{
+    const v=+s.dataset.star;
+    s.textContent=v<=n?'★':'☆';
+    s.style.color=v<=n?'var(--acc)':'#ddd';
+  });
+}
+
+function stepCompetencia(){
+  const comp=document.querySelector('input[name="competencia"]:checked').value;
+  activeCase.competencia=comp;
+  if(comp==='no'){
+    addTimelineEntry('Análisis inicial — Determinación de NO competencia',`Encargado OIRS aplica CHK-ADM-01. Se determina que la solicitud NO es de competencia de la DGAC. Se procede a derivar al organismo competente e informar al usuario.`,['Checklist CHK-ADM-01','Criterios de competencia']);
+    activeCase.area='No competencia';
+    solicitudes[0].area='No competencia';
+  } else {
+    const needsSpec=activeCase.tipo==='Reclamo'||activeCase.tipo==='Transparencia';
+    addTimelineEntry('Análisis inicial — Encargado OIRS',`Encargado OIRS aplica CHK-ADM-01. Competencia verificada: SÍ corresponde a la DGAC (${activeCase.area}). ${needsSpec?'Se requiere análisis técnico → se derivará a especialista.':'Información disponible → el Encargado OIRS responderá directamente.'}`,['Checklist CHK-ADM-01','Matriz competencias MAT-COMP-01']);
+  }
+  activeCase.step=2;
+  renderWorkflow();
+  document.getElementById('wf-action-card').scrollIntoView({behavior:'smooth'});
+}
+
+function stepDerivarExterno(){
+  const org=document.getElementById('wf-organismo').value||'Organismo competente';
+  const motivo=document.getElementById('wf-motivo-der').value||'';
+  addTimelineEntry('Derivación externa — '+org,`Se informa al usuario que la solicitud no es competencia de la DGAC. Se deriva al ${org}. ${motivo}`,['Plantilla TPL-DER-01','Oficio derivación a '+org,'Respuesta formal al usuario']);
+  activeCase.estado='Respondida';
+  solicitudes[0].estado='Respondida';
+  activeCase.step=3;
+  renderWorkflow();
+  document.getElementById('wf-action-card').scrollIntoView({behavior:'smooth'});
+}
+
+function stepResponder(wasDerivada){
+  const resp=document.getElementById('wf-respuesta').value||'Respuesta estándar';
+  activeCase.respuesta=resp;
+  if(wasDerivada){
+    const area=document.getElementById('wf-area-deriv')?document.getElementById('wf-area-deriv').value:activeCase.area;
+    addTimelineEntry('Derivación interna a '+area,`Solicitud derivada al área técnica ${area} para análisis especializado. SLA interno: 3 días hábiles.`,['Derivación interna GPA','Matriz competencias MAT-COMP-01']);
+    addTimelineEntry('Respuesta elaborada por especialista de '+area,`El especialista del área ${area} elabora la respuesta técnica usando la plantilla TPL-RESP-01.`,['Plantilla TPL-RESP-01','Respuesta técnica']);
+  } else {
+    addTimelineEntry('Respuesta directa — Encargado OIRS',`El Encargado OIRS responde directamente al solicitante usando la plantilla TPL-RESP-01.`,['Plantilla TPL-RESP-01','Respuesta formal']);
+  }
+  activeCase.estado='Respondida';
+  solicitudes[0].estado='Respondida';
+  activeCase.step=3;
+  renderWorkflow();
+  document.getElementById('wf-action-card').scrollIntoView({behavior:'smooth'});
+}
+
+function stepRevision(){
+  addTimelineEntry('Revisión y envío formal',`Respuesta revisada por jefatura (revisión por par). Enviada al solicitante por correo electrónico a ${activeCase.email}. Copia archivada en GPA.`,['Correo enviado a '+activeCase.email,'Oficio formal PDF','Archivo en GPA']);
+  activeCase.step=4;
+  renderWorkflow();
+  document.getElementById('wf-action-card').scrollIntoView({behavior:'smooth'});
+}
+
+function stepCierre(){
+  const rating=+(document.getElementById('wf-rating').value)||4;
+  const comentario=document.getElementById('wf-comentario').value||'';
+  activeCase.satisfaccion=rating;
+  addTimelineEntry('Cierre en GPA y encuesta de satisfacción',`Solicitud cerrada en el sistema GPA. Encuesta de satisfacción completada: ${rating}/5 ${'★'.repeat(rating)+'☆'.repeat(5-rating)}. ${comentario?'Comentario: "'+comentario+'"':''}. Datos registrados en el informe mensual INF-EST-2026-06.`,['Registro cierre GPA','Encuesta satisfacción ('+rating+'/5)','Informe INF-EST-2026-06']);
+  activeCase.estado='Cerrada';
+  solicitudes[0].estado='Cerrada';
+  activeCase.step=5;
+  renderWorkflow();
+  document.getElementById('wf-action-card').scrollIntoView({behavior:'smooth'});
+}
+
+// ===================== ORIGINAL FUNCTIONS =====================
+
+function renderSolicitudes(){
+  const tbody = document.querySelector('#solicitudesTable tbody');
+  tbody.innerHTML = solicitudes.map(s => {
+    const typeCls = s.tipo === 'Consulta' ? 'consulta' : s.tipo === 'Reclamo' ? 'reclamo' : s.tipo === 'Sugerencia' ? 'sugerencia' : s.tipo === 'Felicitación' ? 'felicitacion' : 'transparencia';
+    const stCls = s.estado === 'Recibida' ? 'recibida' : s.estado === 'En análisis' ? 'analisis' : s.estado === 'Derivada' ? 'derivada' : s.estado === 'Respondida' ? 'respondida' : 'cerrada';
+    const sem = s.dias <= 15 ? 'verde' : s.dias <= 19 ? 'amarillo' : 'rojo';
+    return `<tr data-type="${s.tipo}" data-status="${s.estado}" data-search="${(s.folio+s.nombre+s.asunto).toLowerCase()}">
+      <td><strong>${s.folio}</strong></td><td>${s.fecha}</td><td>${s.nombre}</td>
+      <td><span class="badge badge-${typeCls}">${s.tipo}</span></td><td>${s.asunto}</td><td>${s.area}</td>
+      <td><span class="status st-${stCls}">${s.estado}</span></td>
+      <td><span class="semaforo sem-${sem}"></span>${s.dias}d</td>
+      <td><a onclick="openCase('${s.folio.split('-')[2]}')">Ver →</a></td></tr>`;
+  }).join('');
+}
+
+function filterTable(){
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const t = document.getElementById('filterType').value;
+  const st = document.getElementById('filterStatus').value;
+  document.querySelectorAll('#solicitudesTable tbody tr').forEach(row => {
+    const matchQ = !q || row.dataset.search.includes(q);
+    const matchT = !t || row.dataset.type === t;
+    const matchS = !st || row.dataset.status === st;
+    row.style.display = matchQ && matchT && matchS ? '' : 'none';
+  });
+}
+
+function showPage(page){
+  document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+  document.getElementById('page-'+page).style.display = 'block';
+  document.querySelectorAll('.sidebar nav a').forEach(a => a.classList.remove('active'));
+  const nav = document.getElementById('nav-'+page);
+  if(nav) nav.classList.add('active');
+  if(page === 'solicitudes') renderSolicitudes();
+  if(page === 'flujo') updateFlow();
+  if(page === 'trazabilidad') updateTrace();
+}
+
+const flowCases = [
+  {name:'OIRS-2026-046',steps:[3,3,3,3,3]},
+  {name:'OIRS-2026-047',steps:[3,3,3,2,1]},
+  {name:'OIRS-2026-045',steps:[3,3,3,2,1]},
+  {name:'OIRS-2026-041',steps:[3,3,3,3,3],special:'no-competencia'},
+];
+const stepNames = ['1. Registro en GPA','2. Determinación competencia','3. Respuesta','4. Revisión y envío','5. Cierre + encuesta'];
+const flowDetails = [
+  `<h3>OIRS-2026-046 — Consulta respondida y cerrada</h3><p>Caso ideal: la consulta fue respondida directamente por el Encargado OIRS el mismo día, usando la plantilla TPL-RESP-01. Se cerró en 3 días con encuesta de satisfacción 5/5.</p><p><strong>Tiempo total:</strong> 3 días · <strong>Dentro del plazo:</strong> Sí · <strong>Satisfacción:</strong> 5/5</p>`,
+  `<h3>OIRS-2026-047 — Reclamo en análisis</h3><p>Reclamo por demora en certificación. Requiere análisis técnico de Seguridad Operacional. Actualmente en etapa 4 (análisis por especialista). Alerta de plazo activa: quedan 18 días hábiles.</p><p><strong>Tiempo transcurrido:</strong> 2 días · <strong>Plazo restante:</strong> 18 días</p>`,
+  `<h3>OIRS-2026-045 — Transparencia derivada</h3><p>Solicitud de acceso a información (Ley 20.285). Derivada a Seguridad Operacional para compilar estadísticas. El área tiene SLA de 3 días para entregar los datos.</p><p><strong>Tiempo transcurrido:</strong> 4 días · <strong>Plazo legal:</strong> 20 días hábiles</p>`,
+  `<h3>OIRS-2026-041 — Derivación externa por no competencia</h3><p>El reclamo por tasas de aterrizaje no es competencia de la DGAC sino de la JAC. Se informó al usuario y se derivó al organismo correcto. Este caso demuestra la etapa de <strong>determinación de competencia</strong> del procedimiento.</p><p><strong>Tiempo total:</strong> 5 días · <strong>Satisfacción:</strong> 4/5</p>`,
+];
+
+function updateFlow(){
+  const idx = +document.getElementById('flowCase').value;
+  const c = flowCases[idx];
+  let html = '';
+  const labels = c.special === 'no-competencia' ? ['1. Registro en GPA','2. No competencia DGAC','3. Derivación a JAC','4. Respuesta al usuario','5. Cierre + encuesta'] : stepNames;
+  labels.forEach((s,i) => {
+    const cls = c.steps[i] === 3 ? 'completed' : c.steps[i] === 2 ? 'active' : 'pending';
+    html += `<div class="flow-node ${cls}">${s}</div>`;
+    if(i < labels.length -1) html += '<span class="flow-arrow">→</span>';
+  });
+  document.getElementById('flowDiagram').innerHTML = html;
+  document.getElementById('flowDetail').innerHTML = flowDetails[idx];
+}
+
+function updateTrace(){
+  const id = document.getElementById('traceCase').value;
+  const data = traceData[id];
+  if(!data) return;
+  const s = data.info;
+  const typeCls = s.tipo === 'Consulta' ? 'consulta' : s.tipo === 'Reclamo' ? 'reclamo' : s.tipo === 'Sugerencia' ? 'sugerencia' : s.tipo === 'Felicitación' ? 'felicitacion' : 'transparencia';
+  const stCls = s.estado === 'Recibida' ? 'recibida' : s.estado === 'En análisis' ? 'analisis' : s.estado === 'Derivada' ? 'derivada' : s.estado === 'Respondida' ? 'respondida' : 'cerrada';
+
+  let html = `<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem">
+      <div><h3>${s.folio}</h3><p style="color:var(--muted);font-size:.85rem">${s.asunto}</p></div>
+      <span class="status st-${stCls}" style="font-size:.85rem;padding:.3rem .8rem">${s.estado}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem;margin-top:1rem;font-size:.85rem">
+      <div><strong>Solicitante:</strong> ${s.nombre}</div>
+      <div><strong>RUT:</strong> ${s.rut}</div>
+      <div><strong>Tipo:</strong> <span class="badge badge-${typeCls}">${s.tipo}</span></div>
+      <div><strong>Fecha ingreso:</strong> ${s.fecha}</div>
+      <div><strong>Área:</strong> ${s.area}</div>
+      <div><strong>Días transcurridos:</strong> ${s.dias}</div>
+    </div>
+  </div>`;
+
+  html += `<div class="card"><h3>Línea de tiempo — Trazabilidad completa</h3><div class="timeline">`;
+  data.timeline.forEach(t => {
+    const cls = t.done ? 'done' : (t.current ? 'current' : '');
+    html += `<div class="tl-item ${cls}">
+      <div class="tl-date">${t.date}</div>
+      <div class="tl-title">${t.title}</div>
+      <div class="tl-desc">${t.desc}</div>`;
+    if(t.docs && t.docs.length > 0){
+      html += `<div style="margin-top:.3rem">${t.docs.map(d => `<span style="display:inline-block;background:#e3f2fd;color:#1565c0;padding:.15rem .4rem;border-radius:4px;font-size:.72rem;margin:.1rem .2rem .1rem 0">📄 ${d}</span>`).join('')}</div>`;
+    }
+    html += `</div>`;
+  });
+  html += `</div></div>`;
+  document.getElementById('traceContent').innerHTML = html;
+}
+
+function openCase(id){
+  const folio = 'OIRS-2026-'+id;
+  const s = solicitudes.find(x => x.folio === folio);
+  if(!s) return;
+  document.getElementById('modalTitle').textContent = s.folio + ' — ' + s.tipo;
+  const typeCls = s.tipo === 'Consulta' ? 'consulta' : s.tipo === 'Reclamo' ? 'reclamo' : s.tipo === 'Sugerencia' ? 'sugerencia' : s.tipo === 'Felicitación' ? 'felicitacion' : 'transparencia';
+  const stCls = s.estado === 'Recibida' ? 'recibida' : s.estado === 'En análisis' ? 'analisis' : s.estado === 'Derivada' ? 'derivada' : s.estado === 'Respondida' ? 'respondida' : 'cerrada';
+  document.getElementById('modalBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;font-size:.88rem;margin-bottom:1rem">
+      <div><strong>Folio GPA:</strong> ${s.folio}</div>
+      <div><strong>Estado:</strong> <span class="status st-${stCls}">${s.estado}</span></div>
+      <div><strong>Solicitante:</strong> ${s.nombre}</div>
+      <div><strong>RUT:</strong> ${s.rut}</div>
+      <div><strong>Email:</strong> ${s.email}</div>
+      <div><strong>Fecha ingreso:</strong> ${s.fecha}</div>
+      <div><strong>Tipo:</strong> <span class="badge badge-${typeCls}">${s.tipo}</span></div>
+      <div><strong>Área asignada:</strong> ${s.area}</div>
+      <div><strong>Días transcurridos:</strong> ${s.dias}</div>
+      <div><strong>Asunto:</strong> ${s.asunto}</div>
+    </div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <button class="btn btn-pri btn-sm" onclick="closeModal();document.getElementById('traceCase').value='${id}';showPage('trazabilidad')">🔍 Ver trazabilidad completa</button>
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">Cerrar</button>
+    </div>`;
+  document.getElementById('modal').classList.add('show');
+}
+
+function openNewCase(){ showPage('nuevo'); }
+
+function closeModal(){ document.getElementById('modal').classList.remove('show'); }
+document.getElementById('modal').addEventListener('click', e => { if(e.target.id === 'modal') closeModal(); });
+
+function showDocTab(tab){
+  ['mantiene','conserva','control'].forEach(t => { document.getElementById('doc-'+t).style.display = t === tab ? 'block' : 'none'; });
+  document.querySelectorAll('#page-documentos .tab').forEach((t,i) => { t.classList.toggle('active', ['mantiene','conserva','control'][i] === tab); });
+}
+
+function viewDoc(id){
+  const docs = {
+    'proc': {title:'Procedimiento PR-AUE-05', content:`<p><strong>Código:</strong> PR-AUE-05 · <strong>Versión:</strong> 01 · <strong>Fecha:</strong> 23-06-2026</p>
+      <h3 style="margin-top:1rem">1. Objetivo</h3><p>Gestionar y resolver solicitudes de usuarios externos dentro de los plazos legales.</p>
+      <h3 style="margin-top:.8rem">2. Alcance</h3><p>Desde la recepción por formulario OIRS hasta el cierre y medición de satisfacción.</p>
+      <h3 style="margin-top:.8rem">3. Responsabilidades</h3>
+      <ul style="margin:.3rem 0 0 1.5rem;font-size:.88rem"><li><strong>Encargado OIRS:</strong> registro, análisis, competencia, respuesta directa</li><li><strong>Especialistas:</strong> análisis técnico</li><li><strong>Jefatura:</strong> control de plazos, cierre</li></ul>
+      <h3 style="margin-top:.8rem">4. Desarrollo</h3>
+      <ol style="margin:.3rem 0 0 1.5rem;font-size:.88rem"><li>Registro y análisis inicial en GPA</li><li>Determinación de competencia</li><li>Respuesta (directa o derivación a especialista)</li><li>Revisión y envío</li><li>Cierre, encuesta y registro estadístico</li></ol>`},
+    'tpl-resp': {title:'Plantilla de Respuesta TPL-RESP-01', content:`<div style="border:2px solid var(--border);padding:1.2rem;border-radius:8px;font-size:.88rem">
+      <p style="text-align:right;color:var(--muted)">Santiago, [FECHA]</p>
+      <p style="margin-top:.8rem"><strong>REF:</strong> Respuesta a solicitud [FOLIO]</p>
+      <p style="margin-top:.5rem"><strong>Estimado/a [NOMBRE]:</strong></p>
+      <p style="margin-top:.5rem">En relación con su solicitud ingresada con fecha [FECHA_INGRESO], referida a [ASUNTO], informamos a usted lo siguiente:</p>
+      <p style="margin-top:.5rem;background:#f5f5f5;padding:.5rem;border-radius:4px">[CONTENIDO DE LA RESPUESTA]</p>
+      <p style="margin-top:.5rem">Sin otro particular, le saluda atentamente,</p>
+      <p style="margin-top:1rem"><strong>[NOMBRE FUNCIONARIO]</strong><br>Encargado OIRS Nacional<br>Dirección General de Aeronáutica Civil</p></div>`},
+    'tpl-der': {title:'Plantilla de Derivación Externa TPL-DER-01', content:`<div style="border:2px solid var(--border);padding:1.2rem;border-radius:8px;font-size:.88rem">
+      <p style="text-align:right;color:var(--muted)">Santiago, [FECHA]</p>
+      <p style="margin-top:.8rem"><strong>REF:</strong> Derivación por no competencia — [FOLIO]</p>
+      <p style="margin-top:.5rem"><strong>Estimado/a [NOMBRE]:</strong></p>
+      <p style="margin-top:.5rem">En relación con su solicitud [FOLIO], le informamos que la materia consultada <strong>no es de competencia de la DGAC</strong>, sino del organismo que se indica a continuación:</p>
+      <p style="margin-top:.5rem;background:#fff3e0;padding:.5rem;border-radius:4px"><strong>Organismo competente:</strong> [NOMBRE_ORGANISMO]<br><strong>Dirección:</strong> [DIRECCIÓN]<br><strong>Contacto:</strong> [TELÉFONO / EMAIL]</p>
+      <p style="margin-top:.5rem">Su solicitud ha sido derivada al organismo señalado conforme a la Ley 19.880.</p></div>`},
+    'tab-tip': {title:'Tabla de Tipificación TAB-TIP-01', content:`<table><thead><tr><th>Tipo</th><th>Descripción</th><th>Plazo legal</th><th>Normativa</th></tr></thead><tbody>
+      <tr><td><span class="badge badge-consulta">Consulta</span></td><td>Solicitud de información general</td><td>20 días hábiles</td><td>Ley 19.880</td></tr>
+      <tr><td><span class="badge badge-reclamo">Reclamo</span></td><td>Manifestación de disconformidad</td><td>20 días hábiles</td><td>Ley 19.880</td></tr>
+      <tr><td><span class="badge badge-sugerencia">Sugerencia</span></td><td>Propuesta de mejora</td><td>20 días hábiles</td><td>Ley 19.880</td></tr>
+      <tr><td><span class="badge badge-felicitacion">Felicitación</span></td><td>Reconocimiento positivo</td><td>Sin plazo</td><td>—</td></tr>
+      <tr><td><span class="badge badge-transparencia">Transparencia</span></td><td>Acceso a información pública</td><td>20 días hábiles</td><td>Ley 20.285</td></tr></tbody></table>`},
+    'mat-comp': {title:'Matriz de Competencias MAT-COMP-01', content:`<table><thead><tr><th>Materia</th><th>Área competente</th><th>Ejemplo</th></tr></thead><tbody>
+      <tr><td>Licencias y habilitaciones</td><td>Subdirección de Licencias</td><td>Requisitos piloto comercial</td></tr>
+      <tr><td>Certificación de aeronaves</td><td>Seguridad Operacional</td><td>Aeronavegabilidad</td></tr>
+      <tr><td>Meteorología aeronáutica</td><td>Dirección Meteorológica</td><td>Pronósticos, datos climáticos</td></tr>
+      <tr><td>Infraestructura aeroportuaria</td><td>Subdirección de Aeropuertos</td><td>Horarios, instalaciones</td></tr>
+      <tr><td>Tasas y aranceles</td><td><strong>NO COMPETENCIA → JAC</strong></td><td>Cobros de aterrizaje</td></tr>
+      <tr><td>Regulación económica aérea</td><td><strong>NO COMPETENCIA → JAC</strong></td><td>Rutas comerciales</td></tr></tbody></table>`},
+    'chk': {title:'Checklist de Admisibilidad CHK-ADM-01', content:`<div style="font-size:.88rem">
+      <div style="padding:.4rem 0;border-bottom:1px solid var(--border)">☑️ ¿El formulario tiene todos los campos obligatorios completos?</div>
+      <div style="padding:.4rem 0;border-bottom:1px solid var(--border)">☑️ ¿Se identifica claramente el tipo de solicitud?</div>
+      <div style="padding:.4rem 0;border-bottom:1px solid var(--border)">☑️ ¿La materia es de competencia de la DGAC?</div>
+      <div style="padding:.4rem 0;border-bottom:1px solid var(--border)">☑️ ¿Se adjuntan antecedentes cuando corresponde?</div>
+      <div style="padding:.4rem 0;border-bottom:1px solid var(--border)">☑️ ¿El solicitante proporcionó datos de contacto válidos?</div>
+      <div style="padding:.4rem 0;border-bottom:1px solid var(--border)">☑️ ¿Se verificó que no exista una solicitud duplicada?</div>
+      <div style="padding:.4rem 0">☑️ ¿Se asignó el folio GPA correctamente?</div></div>`},
+    'informe': {title:'Informe Estadístico — Mayo 2026', content:`<h3>Resumen ejecutivo</h3>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin:.8rem 0">
+        <div style="background:#e8f4fd;padding:.8rem;border-radius:8px;text-align:center"><div style="font-size:1.5rem;font-weight:700;color:var(--pri)">42</div><div style="font-size:.8rem;color:var(--muted)">Solicitudes recibidas</div></div>
+        <div style="background:#e8f5e9;padding:.8rem;border-radius:8px;text-align:center"><div style="font-size:1.5rem;font-weight:700;color:var(--green)">97.6%</div><div style="font-size:.8rem;color:var(--muted)">A tiempo</div></div>
+        <div style="background:#fff8e1;padding:.8rem;border-radius:8px;text-align:center"><div style="font-size:1.5rem;font-weight:700;color:var(--orange)">4.1/5</div><div style="font-size:.8rem;color:var(--muted)">Satisfacción</div></div>
+      </div>
+      <p style="font-size:.88rem">El mes de mayo registró un cumplimiento del 97.6% en plazos de respuesta, superando la meta del 95%. Se identificó una oportunidad de mejora en la cobertura de encuestas de satisfacción (78%), por debajo de la meta del 80%.</p>`},
+  };
+  const d = docs[id];
+  if(!d) return;
+  document.getElementById('modalTitle').textContent = d.title;
+  document.getElementById('modalBody').innerHTML = d.content;
+  document.getElementById('modal').classList.add('show');
+}
+
+// INIT
+updateFlow();
+</script>
+</body>
+</html>
